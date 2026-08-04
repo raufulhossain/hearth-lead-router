@@ -889,6 +889,26 @@
   <div class="header-meta">
     <span><span class="dot"></span> System Active</span>
     <span>GTM Engineering Case Study</span>
+    <button onclick="toggleSettings()" style="background:none;border:1px solid var(--border-glass);color:var(--text-secondary);padding:6px 12px;border-radius:var(--radius-pill);cursor:pointer;font-size:12px;font-family:inherit;transition:var(--transition);" onmouseover="this.style.borderColor='var(--brand)';this.style.color='var(--brand)'" onmouseout="this.style.borderColor='var(--border-glass)';this.style.color='var(--text-secondary)'">&nbsp;AI Settings</button>
+  </div>
+</div>
+
+<!-- AI Settings Modal -->
+<div id="settings-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(8px);z-index:200;display:none;align-items:center;justify-content:center;">
+  <div class="card" style="max-width:500px;width:90%;margin:auto;position:relative;">
+    <div class="card-title" style="justify-content:space-between;">
+      <div style="display:flex;align-items:center;gap:8px;"><div class="icon" style="background:var(--brand-glow);color:var(--brand);">&#9881;</div> AI Configuration</div>
+      <button onclick="toggleSettings()" style="background:none;border:none;color:var(--text-muted);font-size:20px;cursor:pointer;">&times;</button>
+    </div>
+    <p class="subtitle">Connect to a Claude API proxy worker to enable AI-powered features: natural language lead input, rep briefs, and batch intelligence.</p>
+    <div class="form-group" style="margin-bottom:16px;">
+      <label>Worker URL</label>
+      <input type="text" id="worker-url" placeholder="https://hearth-router-ai.your-account.workers.dev" style="font-family:'SF Mono','Fira Code',monospace;font-size:12px;">
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="testAI()">Test Connection</button>
+    </div>
+    <div id="ai-status" style="margin-top:12px;font-size:12px;color:var(--text-muted);"></div>
   </div>
 </div>
 
@@ -905,7 +925,15 @@
       <div class="icon" style="background:var(--brand-glow);color:var(--brand);">&#9889;</div>
       Route a Lead
     </div>
-    <p class="subtitle">Enter the lead's attributes below. The scoring engine will compute tier assignment, priority, rep routing, and SLA based on the weighted model.</p>
+    <p class="subtitle">Enter the lead's attributes below, or use natural language with AI.</p>
+    <div id="nl-input" class="form-group" style="margin-bottom:20px;">
+      <label>AI Natural Language Input</label>
+      <div style="display:flex;gap:8px;">
+        <input type="text" id="nl-text" placeholder='Try: "$8M plumber from Bing, brand campaign, MQL"' style="flex:1;">
+        <button class="btn btn-primary" onclick="parseNaturalLanguage()" style="padding:10px 20px;white-space:nowrap;">Parse & Score</button>
+      </div>
+      <div id="nl-status" style="font-size:11px;color:var(--text-muted);margin-top:4px;"></div>
+    </div>
     <div class="form-grid">
       <div class="form-group">
         <label>Channel</label>
@@ -1000,6 +1028,10 @@
       <span>95</span>
     </div>
     <div id="reasoning" class="reasoning" style="margin-top:16px;"></div>
+    <div style="margin-top:16px;">
+      <button class="btn btn-primary" onclick="generateRepBrief()" style="padding:8px 18px;font-size:12px;">Generate AI Rep Brief</button>
+    </div>
+    <div id="rep-brief" style="display:none;margin-top:16px;padding:16px;background:linear-gradient(135deg,rgba(255,107,53,0.06),rgba(255,107,53,0.02));border:1px solid rgba(255,107,53,0.15);border-radius:var(--radius-sm);font-size:13px;color:var(--text-secondary);line-height:1.8;white-space:pre-wrap;"></div>
   </div>
 </div>
 
@@ -1080,9 +1112,13 @@ google,10m,other,false,true</textarea>
         <div class="icon" style="background:var(--green-dim);color:var(--green);">&#10003;</div>
         Batch Results
       </div>
-      <button class="btn-export" onclick="exportCSV()">Export CSV</button>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-export" onclick="generateBatchInsights()" style="border-color:var(--brand);color:var(--brand);">AI Insights</button>
+        <button class="btn-export" onclick="exportCSV()">Export CSV</button>
+      </div>
     </div>
     <div id="batch-stats" class="batch-stats"></div>
+    <div id="batch-ai-insights" style="display:none;margin-bottom:20px;padding:16px;background:linear-gradient(135deg,rgba(255,107,53,0.06),rgba(255,107,53,0.02));border:1px solid rgba(255,107,53,0.15);border-radius:var(--radius-sm);font-size:13px;color:var(--text-secondary);line-height:1.8;white-space:pre-wrap;"></div>
     <div id="batch-dist" style="margin-bottom:20px;"></div>
     <div class="batch-results-container">
       <table class="batch-table" id="batch-table"></table>
@@ -1512,6 +1548,150 @@ google,10m,other,false,true</textarea>
   ], 20);
 
   buildRepTable();
+
+  // ============================================================
+  // AI FEATURES (requires worker proxy)
+  // ============================================================
+  let workerUrl = '';
+
+  function toggleSettings() {
+    const modal = document.getElementById('settings-modal');
+    modal.style.display = modal.style.display === 'flex' ? 'none' : 'flex';
+  }
+
+  async function callAI(system, userMessage) {
+    if (!workerUrl) {
+      alert('Configure your AI worker URL in Settings first.');
+      return null;
+    }
+    const resp = await fetch(workerUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        system,
+        messages: [{ role: 'user', content: userMessage }],
+        max_tokens: 800,
+      }),
+    });
+    const data = await resp.json();
+    return data.text || data.error || 'No response';
+  }
+
+  async function testAI() {
+    workerUrl = document.getElementById('worker-url').value.trim();
+    const status = document.getElementById('ai-status');
+    status.textContent = 'Testing connection...';
+    status.style.color = 'var(--yellow)';
+    try {
+      const result = await callAI('You are a test. Respond with exactly: Connected.', 'Test');
+      if (result && !result.includes('error')) {
+        status.textContent = 'Connected. AI features enabled.';
+        status.style.color = 'var(--green)';
+      } else {
+        status.textContent = 'Error: ' + result;
+        status.style.color = 'var(--red)';
+      }
+    } catch (e) {
+      status.textContent = 'Connection failed: ' + e.message;
+      status.style.color = 'var(--red)';
+    }
+  }
+
+  // --- Natural Language Lead Input ---
+  async function parseNaturalLanguage() {
+    const text = document.getElementById('nl-text').value.trim();
+    if (!text) return;
+    const status = document.getElementById('nl-status');
+    status.textContent = 'Parsing with AI...';
+
+    const system = `You parse natural language lead descriptions into structured JSON for a lead scoring system.
+Available values:
+- channel: bing, google, meta, tiktok
+- revenue: 25m, 10m, 5m, 1m, 500k, 250k, lt250k, personal
+- vertical: roofing, hvac, plumbing, other
+- brand: true/false
+- mql: true/false
+
+Respond with ONLY a JSON object, no explanation. Example:
+{"channel":"bing","revenue":"5m","vertical":"plumbing","brand":false,"mql":true}`;
+
+    try {
+      const result = await callAI(system, text);
+      const parsed = JSON.parse(result);
+      if (parsed.channel) document.getElementById('channel').value = parsed.channel;
+      if (parsed.revenue) document.getElementById('revenue').value = parsed.revenue;
+      if (parsed.vertical) document.getElementById('vertical').value = parsed.vertical || 'other';
+      document.getElementById('brand').checked = parsed.brand === true;
+      document.getElementById('mql').checked = parsed.mql === true;
+      updateLiveScore();
+      routeLead();
+      status.textContent = 'Parsed: ' + JSON.stringify(parsed);
+    } catch (e) {
+      status.textContent = 'Parse error - try rephrasing';
+      status.style.color = 'var(--red)';
+    }
+  }
+
+  // Allow Enter key on NL input
+  document.getElementById('nl-text').addEventListener('keydown', e => {
+    if (e.key === 'Enter') parseNaturalLanguage();
+  });
+
+  // --- AI Rep Brief ---
+  async function generateRepBrief() {
+    const channel = document.getElementById('channel').value;
+    const revenue = document.getElementById('revenue').value;
+    const vertical = document.getElementById('vertical').value;
+    const brand = document.getElementById('brand').checked;
+    const mql = document.getElementById('mql').checked;
+    const result = scoreLead(channel, revenue, vertical, brand, mql);
+
+    const briefEl = document.getElementById('rep-brief');
+    briefEl.style.display = 'block';
+    briefEl.textContent = 'Generating brief...';
+
+    const system = `You are a sales enablement AI for Hearth, a SaaS platform that helps home services contractors offer financing to homeowners. Write a concise 4-line rep brief for an inbound lead. Be specific and actionable. No headers or bullets - just clean prose paragraphs.
+
+Line 1: Who this lead is (revenue size, channel, vertical)
+Line 2: Why they scored the way they did and what that means
+Line 3: Suggested opening approach for the call
+Line 4: Key risk or objection to anticipate`;
+
+    const msg = `Lead scored ${result.score}/95, Tier ${result.tier}. Revenue: ${REVENUE_LABELS[revenue] || revenue}. Channel: ${channel}. Vertical: ${vertical}. Brand campaign: ${brand}. MQL: ${mql}. Priority: ${result.priority}. SLA: ${result.sla}. Assigned to: ${result.rep}.`;
+
+    const brief = await callAI(system, msg);
+    briefEl.textContent = brief || 'Could not generate brief. Check AI settings.';
+  }
+
+  // --- AI Batch Insights ---
+  async function generateBatchInsights() {
+    if (!lastBatchResults.length) return;
+    const el = document.getElementById('batch-ai-insights');
+    el.style.display = 'block';
+    el.textContent = 'Analyzing batch...';
+
+    const tierCounts = { 1: 0, 2: 0, 3: 0 };
+    const channelCounts = {};
+    const revCounts = {};
+    lastBatchResults.forEach(r => {
+      tierCounts[r.tier]++;
+      const ch = (r.input.channel || 'unknown').toUpperCase();
+      channelCounts[ch] = (channelCounts[ch] || 0) + 1;
+      const rev = REVENUE_LABELS[r.input.revenue] || r.input.revenue || 'Unknown';
+      revCounts[rev] = (revCounts[rev] || 0) + 1;
+    });
+
+    const avgScore = (lastBatchResults.reduce((s,r) => s + r.score, 0) / lastBatchResults.length).toFixed(1);
+
+    const system = `You are a GTM strategy AI for Hearth, a SaaS platform for home services contractors. Analyze a batch of routed leads and provide 3-4 sentences of strategic insight. Be specific about what the data shows and what action to take. No headers, bullets, or formatting - just concise prose.
+
+Context: Hearth's baseline win rate is 12%. Tier 1 leads (score 55+) go to top closers with 5-min SLA. Revenue band is the strongest predictor (5x spread). Bing converts at 20.6% vs TikTok at 4.6%.`;
+
+    const msg = `Batch: ${lastBatchResults.length} leads. Tier distribution: ${tierCounts[1]} Tier 1, ${tierCounts[2]} Tier 2, ${tierCounts[3]} Tier 3. Avg score: ${avgScore}. Channel mix: ${JSON.stringify(channelCounts)}. Revenue mix: ${JSON.stringify(revCounts)}.`;
+
+    const insights = await callAI(system, msg);
+    el.textContent = insights || 'Could not generate insights. Check AI settings.';
+  }
 </script>
 
 </body>
