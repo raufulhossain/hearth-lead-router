@@ -1,0 +1,11 @@
+lead_id,created_at,mql_at,status,owner_id,converted_at,converted_contact_id,converted_opp_id,sal_at,contractor_annual_revenue,channel,is_brand_campaign,campaign_vertical
+L90001,2026-05-04 14:22:10,2026-05-04 14:25:31,New Lead,queue_2,,,,,"$1,000,000 to $4,999,999",google,False,roofing
+L90002,2026-05-04 15:01:44,2026-05-04 15:02:09,New Lead,queue_2,,,,,"Less than $250,000",meta,False,other
+L90003,2026-05-04 15:38:52,,New Lead,queue_1,,,,,"$500,000 to $999,999",google,False,hvac
+L90004,2026-05-04 16:12:03,2026-05-04 16:13:40,New Lead,queue_2,,,,,,meta,False,other
+L90005,2026-05-04 16:47:19,2026-05-04 16:50:02,New Lead,queue_3,,,,,"Personal Loan Inquiry",meta,False,other
+L90006,2026-05-04 17:05:56,2026-05-04 17:06:12,New Lead,queue_2,,,,,"$5,000,000 to $9,999,999",bing,False,plumbing
+L90007,2026-05-04 17:33:27,2026-05-04 17:35:48,New Lead,queue_1,,,,,"$250,000 to $499,999",tiktok,False,other
+L90008,2026-05-04 18:02:11,2026-05-04 18:04:26,New Lead,queue_2,,,,,"Less than $250,000",google,True,other
+L90009,2026-05-04 18:29:40,2026-05-04 18:30:55,New Lead,queue_3,,,,,"$10,000,000 to $24,999,999",meta,False,roofing
+L90010,2026-05-04 19:14:08,,New Lead,queue_1,,,,,"$1,000,000 to $4,999,999",bing,False,other
