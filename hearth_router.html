@@ -3,11 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Hearth Lead Router</title>
+<title>Hearth Lead Router &mdash; GTM Engineering Case Study</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
+  /* ============================================================
+     DESIGN SYSTEM — "Meridian" Dark Glassmorphism
+     ============================================================ */
   :root {
     --brand: #FF6B35;
     --brand-dark: #E55A2B;
@@ -35,56 +38,98 @@
     --red-dim: rgba(248, 113, 113, 0.12);
     --blue: #60A5FA;
     --blue-dim: rgba(96, 165, 250, 0.12);
-    --radius: 14px;
-    --radius-sm: 8px;
+    --radius: 16px;
+    --radius-sm: 10px;
     --radius-pill: 50px;
-    --shadow: 0 8px 32px rgba(0,0,0,0.35);
+    --shadow: 0 8px 32px rgba(0,0,0,0.4);
+    --shadow-lg: 0 16px 48px rgba(0,0,0,0.5);
     --shadow-glow: 0 0 20px rgba(255, 107, 53, 0.1);
-    --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-    --glass-blur: blur(20px);
+    --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-fast: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+    --glass-blur: blur(24px);
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
+  ::selection {
+    background: rgba(255, 107, 53, 0.3);
+    color: #fff;
+  }
+
   body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-    background: var(--bg-primary);
-    background-image:
-      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(15, 23, 52, 0.9) 0%, transparent 60%),
-      radial-gradient(ellipse 60% 50% at 80% 100%, rgba(20, 10, 30, 0.5) 0%, transparent 50%),
-      radial-gradient(ellipse 50% 40% at 10% 60%, rgba(10, 20, 45, 0.4) 0%, transparent 50%);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     background-color: #060a14;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 10% -10%, rgba(255, 107, 53, 0.045) 0%, transparent 50%),
+      radial-gradient(ellipse 60% 60% at 95% 5%, rgba(96, 165, 250, 0.035) 0%, transparent 50%),
+      radial-gradient(ellipse 70% 50% at 50% 105%, rgba(139, 92, 246, 0.035) 0%, transparent 50%),
+      radial-gradient(ellipse 50% 40% at 20% 60%, rgba(52, 211, 153, 0.025) 0%, transparent 40%),
+      radial-gradient(ellipse 40% 35% at 75% 55%, rgba(255, 107, 53, 0.025) 0%, transparent 40%);
     color: var(--text-primary);
     line-height: 1.6;
     min-height: 100vh;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    position: relative;
   }
 
-  /* Header */
+  /* Noise texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.030;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23a)'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 200px 200px;
+  }
+
+  body > * { position: relative; z-index: 1; }
+
+  /* ============================================================
+     HEADER
+     ============================================================ */
   .header {
-    background: var(--bg-secondary);
+    background: rgba(10, 14, 26, 0.82);
     backdrop-filter: var(--glass-blur);
     -webkit-backdrop-filter: var(--glass-blur);
     border-bottom: 1px solid var(--border-glass);
-    padding: 0 40px;
+    padding: 0 44px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    height: 68px;
+    height: 72px;
     position: sticky;
     top: 0;
     z-index: 100;
   }
 
+  /* Animated shimmer accent line */
   .header::after {
     content: '';
     position: absolute;
-    bottom: 0;
+    bottom: -1px;
     left: 0;
     right: 0;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, var(--brand-glow), transparent);
+    height: 2px;
+    background: linear-gradient(90deg,
+      transparent 0%,
+      rgba(255, 107, 53, 0) 20%,
+      rgba(255, 107, 53, 0.7) 40%,
+      rgba(255, 143, 102, 0.9) 50%,
+      rgba(255, 107, 53, 0.7) 60%,
+      rgba(255, 107, 53, 0) 80%,
+      transparent 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 3s ease-in-out infinite;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
   }
 
   .logo {
@@ -97,17 +142,23 @@
   }
 
   .logo-icon {
-    width: 38px;
-    height: 38px;
+    width: 40px;
+    height: 40px;
     background: var(--gradient-brand);
-    border-radius: 10px;
+    border-radius: 11px;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 18px;
     color: #fff;
-    font-weight: 800;
-    box-shadow: 0 4px 16px rgba(255, 107, 53, 0.3);
+    font-weight: 900;
+    box-shadow: 0 4px 20px rgba(255, 107, 53, 0.35);
+    transition: var(--transition);
+  }
+
+  .logo-icon:hover {
+    transform: rotate(-5deg) scale(1.05);
+    box-shadow: 0 6px 28px rgba(255, 107, 53, 0.45);
   }
 
   .logo span {
@@ -122,38 +173,83 @@
     color: var(--text-muted);
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 20px;
   }
 
-  .header-meta .dot {
+  .status-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 14px;
+    background: rgba(52, 211, 153, 0.06);
+    border: 1px solid rgba(52, 211, 153, 0.15);
+    border-radius: var(--radius-pill);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--green);
+  }
+
+  .dot {
     width: 8px;
     height: 8px;
     background: var(--green);
     border-radius: 50%;
     display: inline-block;
-    box-shadow: 0 0 8px var(--green);
-    animation: pulse-dot 2s ease-in-out infinite;
+    animation: pulseDot 2s ease-in-out infinite;
   }
 
-  @keyframes pulse-dot {
-    0%, 100% { opacity: 1; box-shadow: 0 0 8px var(--green); }
-    50% { opacity: 0.6; box-shadow: 0 0 16px var(--green); }
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; box-shadow: 0 0 4px var(--green), 0 0 8px var(--green); }
+    50% { opacity: 0.6; box-shadow: 0 0 8px var(--green), 0 0 24px var(--green); }
   }
 
-  /* Tabs - Pill style */
+  .header-label {
+    color: var(--text-muted);
+    font-weight: 500;
+    letter-spacing: 0.3px;
+  }
+
+  .btn-settings {
+    background: none;
+    border: 1px solid var(--border-glass);
+    color: var(--text-secondary);
+    padding: 7px 16px;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    font-size: 12px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    transition: var(--transition);
+    letter-spacing: 0.2px;
+  }
+
+  .btn-settings:hover {
+    border-color: var(--brand);
+    color: var(--brand);
+    box-shadow: 0 0 15px rgba(255, 107, 53, 0.1);
+  }
+
+  .btn-settings:active { transform: scale(0.96); }
+
+  /* ============================================================
+     TABS — Pill style with glow
+     ============================================================ */
   .tab-bar {
     display: flex;
     gap: 6px;
-    padding: 16px 40px;
-    background: var(--bg-secondary);
+    padding: 16px 44px;
+    background: rgba(10, 14, 26, 0.75);
     backdrop-filter: var(--glass-blur);
     -webkit-backdrop-filter: var(--glass-blur);
     border-bottom: 1px solid var(--border-glass);
     align-items: center;
+    position: sticky;
+    top: 72px;
+    z-index: 99;
   }
 
   .tab-btn {
-    padding: 9px 22px;
+    padding: 10px 26px;
     border: 1px solid transparent;
     background: transparent;
     color: var(--text-secondary);
@@ -164,6 +260,7 @@
     transition: var(--transition);
     font-family: 'Inter', sans-serif;
     letter-spacing: -0.1px;
+    position: relative;
   }
 
   .tab-btn:hover {
@@ -172,30 +269,50 @@
     border-color: var(--border-glass);
   }
 
+  .tab-btn:active { transform: scale(0.96); }
+
   .tab-btn.active {
     color: #fff;
     background: var(--gradient-brand);
     border-color: transparent;
-    box-shadow: 0 2px 12px rgba(255, 107, 53, 0.3);
+    box-shadow: 0 4px 18px rgba(255, 107, 53, 0.35), 0 0 40px rgba(255, 107, 53, 0.12);
+    font-weight: 600;
   }
 
-  .tab-content { display: none; padding: 36px 40px; max-width: 1200px; margin: 0 auto; }
-  .tab-content.active { display: block; }
+  .tab-content { display: none; padding: 36px 44px 60px; max-width: 1280px; margin: 0 auto; }
+  .tab-content.active { display: block; animation: fadeContent 0.4s ease; }
 
-  /* Cards - Glass morphism */
+  @keyframes fadeContent {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* ============================================================
+     CARDS — Deep glassmorphism with hover lift
+     ============================================================ */
   .card {
     background: var(--bg-card);
     backdrop-filter: var(--glass-blur);
     -webkit-backdrop-filter: var(--glass-blur);
     border: 1px solid var(--border-glass);
     border-radius: var(--radius);
-    padding: 30px;
+    padding: 32px;
     margin-bottom: 24px;
     box-shadow: var(--shadow);
     position: relative;
     overflow: hidden;
+    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+                box-shadow 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+                border-color 0.35s ease;
   }
 
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  /* Subtle glass highlight along top edge */
   .card::before {
     content: '';
     position: absolute;
@@ -203,7 +320,7 @@
     left: 0;
     right: 0;
     height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
     pointer-events: none;
   }
 
@@ -214,25 +331,35 @@
     color: var(--text-primary);
     display: flex;
     align-items: center;
-    gap: 10px;
-    letter-spacing: -0.2px;
+    gap: 12px;
+    letter-spacing: -0.3px;
   }
 
   .card-title .icon {
-    width: 30px;
-    height: 30px;
+    width: 32px;
+    height: 32px;
     border-radius: var(--radius-sm);
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 14px;
+    flex-shrink: 0;
   }
 
-  /* Form */
+  .subtitle {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+    line-height: 1.8;
+  }
+
+  /* ============================================================
+     FORMS
+     ============================================================ */
   .form-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 22px;
+    gap: 20px;
   }
 
   @media (max-width: 700px) { .form-grid { grid-template-columns: 1fr; } }
@@ -253,7 +380,7 @@
     -webkit-backdrop-filter: blur(10px);
     border: 1px solid var(--border-glass);
     border-radius: var(--radius-sm);
-    padding: 11px 16px;
+    padding: 12px 16px;
     color: var(--text-primary);
     font-size: 14px;
     font-family: 'Inter', sans-serif;
@@ -264,26 +391,42 @@
   select:focus, input[type="text"]:focus, textarea:focus {
     outline: none;
     border-color: var(--brand);
-    box-shadow: 0 0 0 3px var(--brand-glow), var(--shadow-glow);
+    box-shadow: 0 0 0 3px var(--brand-glow), 0 0 24px rgba(255, 107, 53, 0.08);
   }
 
   select:hover, input[type="text"]:hover, textarea:hover {
-    border-color: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.14);
+    background: rgba(35, 42, 66, 0.7);
+  }
+
+  select {
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238B92A8' d='M2 4l4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
+    cursor: pointer;
   }
 
   textarea {
     resize: vertical;
     min-height: 160px;
-    font-family: 'SF Mono', 'Fira Code', 'JetBrains Mono', monospace;
+    font-family: 'SF Mono', 'Fira Code', 'JetBrains Mono', 'Cascadia Code', monospace;
     font-size: 12px;
     line-height: 1.7;
+  }
+
+  .mono-input {
+    font-family: 'SF Mono', 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 12px;
   }
 
   .checkbox-group {
     flex-direction: row !important;
     align-items: center;
     gap: 12px !important;
-    padding-top: 10px;
+    padding-top: 8px;
   }
 
   .checkbox-group input[type="checkbox"] {
@@ -291,6 +434,7 @@
     height: 18px;
     accent-color: var(--brand);
     cursor: pointer;
+    border-radius: 4px;
   }
 
   .checkbox-group label {
@@ -299,8 +443,12 @@
     color: var(--text-primary) !important;
     cursor: pointer;
     letter-spacing: 0 !important;
+    font-weight: 500 !important;
   }
 
+  /* ============================================================
+     BUTTONS — with press scale micro-interaction
+     ============================================================ */
   .btn {
     padding: 12px 28px;
     border: none;
@@ -314,21 +462,38 @@
     gap: 8px;
     font-family: 'Inter', sans-serif;
     letter-spacing: -0.1px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0);
+    transition: var(--transition-fast);
+  }
+
+  .btn:active::after {
+    background: rgba(255,255,255,0.05);
   }
 
   .btn-primary {
     background: var(--gradient-brand);
     color: #fff;
-    box-shadow: 0 4px 16px rgba(255, 107, 53, 0.25);
+    box-shadow: 0 4px 18px rgba(255, 107, 53, 0.28);
   }
 
   .btn-primary:hover {
     background: var(--gradient-brand-hover);
     transform: translateY(-1px);
-    box-shadow: 0 6px 24px rgba(255, 107, 53, 0.35);
+    box-shadow: 0 8px 28px rgba(255, 107, 53, 0.38);
   }
 
-  .btn-primary:active { transform: translateY(0); box-shadow: 0 2px 8px rgba(255, 107, 53, 0.2); }
+  .btn-primary:active {
+    transform: translateY(0) scale(0.97);
+    box-shadow: 0 2px 10px rgba(255, 107, 53, 0.2);
+  }
 
   .btn-secondary {
     background: var(--bg-input);
@@ -339,12 +504,231 @@
 
   .btn-secondary:hover {
     background: var(--bg-hover);
-    border-color: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.14);
+    transform: translateY(-1px);
   }
 
-  .btn-row { display: flex; gap: 12px; margin-top: 12px; }
+  .btn-secondary:active {
+    transform: translateY(0) scale(0.97);
+  }
 
-  /* Result panel */
+  .btn-row { display: flex; gap: 12px; margin-top: 16px; }
+
+  .btn-export {
+    background: transparent;
+    border: 1px solid var(--border-glass);
+    color: var(--text-secondary);
+    padding: 8px 18px;
+    font-size: 12px;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    transition: var(--transition);
+    font-weight: 600;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .btn-export:hover {
+    border-color: var(--brand);
+    color: var(--brand);
+    box-shadow: 0 0 12px rgba(255, 107, 53, 0.1);
+  }
+
+  .btn-export:active { transform: scale(0.96); }
+
+  /* ============================================================
+     LEAD ROUTER — Side-by-side layout
+     ============================================================ */
+  .nl-hero-card {
+    background: linear-gradient(135deg, rgba(255, 107, 53, 0.06), rgba(22, 27, 48, 0.55) 60%);
+    border-color: rgba(255, 107, 53, 0.12);
+  }
+
+  .nl-hero-card::before {
+    background: linear-gradient(90deg, transparent, rgba(255, 107, 53, 0.15), transparent) !important;
+  }
+
+  .nl-hero-card .card-title .icon {
+    background: rgba(255, 107, 53, 0.15);
+    color: var(--brand);
+  }
+
+  .ai-sparkle {
+    display: inline-block;
+    animation: sparkleRotate 4s linear infinite;
+  }
+
+  @keyframes sparkleRotate {
+    0%, 100% { opacity: 0.9; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.1); }
+  }
+
+  .nl-input-row {
+    display: flex;
+    gap: 10px;
+    align-items: stretch;
+  }
+
+  .nl-input-field {
+    flex: 1;
+    position: relative;
+  }
+
+  .nl-input-field .sparkle-svg {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--brand);
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  .nl-input-field input {
+    padding-left: 42px;
+    height: 100%;
+  }
+
+  .router-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  @media (max-width: 900px) { .router-columns { grid-template-columns: 1fr; } }
+
+  .result-column { position: relative; }
+
+  /* Result placeholder (shown when no lead routed yet) */
+  .result-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 480px;
+    text-align: center;
+    color: var(--text-muted);
+    border: 1px dashed rgba(255, 255, 255, 0.06);
+    border-radius: var(--radius);
+    padding: 48px 32px;
+    background: rgba(22, 27, 48, 0.25);
+  }
+
+  .result-placeholder:hover { border-color: rgba(255, 255, 255, 0.1); }
+
+  .placeholder-icon {
+    margin-bottom: 20px;
+    opacity: 0.25;
+  }
+
+  .placeholder-text {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-muted);
+    max-width: 200px;
+    line-height: 1.7;
+  }
+
+  .placeholder-hint {
+    font-size: 12px;
+    color: rgba(90, 97, 120, 0.6);
+    margin-top: 8px;
+  }
+
+  /* Hide placeholder when result is visible */
+  #result-panel.visible + .result-placeholder { display: none; }
+
+  /* ============================================================
+     LIVE SCORE — Circular gauge
+     ============================================================ */
+  .live-score {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 20px 24px;
+    background: rgba(10, 14, 26, 0.5);
+    border-radius: var(--radius);
+    border: 1px solid var(--border-glass);
+    margin: 20px 0 4px;
+    transition: var(--transition);
+  }
+
+  .live-score:hover {
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  /* Circular gauge for score number */
+  #live-num {
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    border: 3px solid currentColor;
+    box-shadow: 0 0 24px currentColor, inset 0 0 20px rgba(0,0,0,0.5);
+    background: rgba(6, 10, 20, 0.85);
+    flex-shrink: 0;
+    transition: color 0.4s ease, box-shadow 0.5s ease, border-color 0.4s ease;
+    position: relative;
+    min-width: auto;
+    line-height: 1;
+  }
+
+  .live-score-detail { flex: 1; }
+
+  .live-score-detail-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 10px;
+  }
+
+  .live-score-bar {
+    height: 6px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 3px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.03);
+  }
+
+  .live-score-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.4s ease, background 0.4s ease;
+    box-shadow: 0 0 8px rgba(255, 107, 53, 0.2);
+  }
+
+  .live-score-scale {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9px;
+    color: var(--text-muted);
+    margin-top: 6px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.7;
+  }
+
+  #live-tier {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 6px 16px;
+    border-radius: var(--radius-pill);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* ============================================================
+     RESULT PANEL
+     ============================================================ */
   .result-panel { display: none; }
   .result-panel.visible { display: block; }
 
@@ -352,29 +736,44 @@
     display: flex;
     align-items: center;
     gap: 16px;
-    margin-bottom: 20px;
+    margin-bottom: 24px;
     flex-wrap: wrap;
   }
 
   .tier-badge {
     font-size: 28px;
     font-weight: 800;
-    padding: 6px 22px;
+    padding: 8px 24px;
     border-radius: var(--radius-sm);
     letter-spacing: -0.5px;
   }
 
-  .tier-1 { background: var(--green-dim); color: var(--green); border: 1px solid rgba(52, 211, 153, 0.3); box-shadow: 0 0 20px rgba(52, 211, 153, 0.1); }
-  .tier-2 { background: var(--yellow-dim); color: var(--yellow); border: 1px solid rgba(251, 191, 36, 0.3); box-shadow: 0 0 20px rgba(251, 191, 36, 0.1); }
-  .tier-3 { background: var(--red-dim); color: var(--red); border: 1px solid rgba(248, 113, 113, 0.3); box-shadow: 0 0 20px rgba(248, 113, 113, 0.1); }
+  .tier-1 {
+    background: var(--green-dim);
+    color: var(--green);
+    border: 1px solid rgba(52, 211, 153, 0.3);
+    box-shadow: 0 0 24px rgba(52, 211, 153, 0.12);
+  }
+  .tier-2 {
+    background: var(--yellow-dim);
+    color: var(--yellow);
+    border: 1px solid rgba(251, 191, 36, 0.3);
+    box-shadow: 0 0 24px rgba(251, 191, 36, 0.12);
+  }
+  .tier-3 {
+    background: var(--red-dim);
+    color: var(--red);
+    border: 1px solid rgba(248, 113, 113, 0.3);
+    box-shadow: 0 0 24px rgba(248, 113, 113, 0.12);
+  }
 
   .priority-tag {
     font-size: 11px;
     font-weight: 700;
-    padding: 5px 14px;
+    padding: 5px 16px;
     border-radius: var(--radius-pill);
     text-transform: uppercase;
-    letter-spacing: 1px;
+    letter-spacing: 1.2px;
   }
 
   .priority-HOT { background: var(--green-dim); color: var(--green); }
@@ -383,23 +782,24 @@
 
   .result-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 14px;
     margin-bottom: 20px;
   }
 
   .result-stat {
     background: var(--bg-input);
     border-radius: var(--radius-sm);
-    padding: 18px;
+    padding: 16px;
     text-align: center;
     border: 1px solid var(--border-glass);
     transition: var(--transition);
   }
 
   .result-stat:hover {
-    border-color: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.12);
     background: var(--bg-hover);
+    transform: translateY(-1px);
   }
 
   .result-stat .label {
@@ -412,19 +812,64 @@
   }
 
   .result-stat .value {
-    font-size: 18px;
+    font-size: 16px;
     font-weight: 700;
     color: var(--text-primary);
   }
 
+  /* Score meter bar */
+  .score-meter {
+    width: 100%;
+    height: 10px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 5px;
+    margin-top: 16px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.04);
+    position: relative;
+  }
+
+  .score-meter::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg,
+      rgba(248,113,113,0.08) 0%,
+      rgba(248,113,113,0.08) 31.5%,
+      rgba(251,191,36,0.08) 31.5%,
+      rgba(251,191,36,0.08) 57.8%,
+      rgba(52,211,153,0.08) 57.8%,
+      rgba(52,211,153,0.08) 100%
+    );
+    border-radius: 5px;
+  }
+
+  .score-meter-fill {
+    height: 100%;
+    border-radius: 5px;
+    transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 0 12px rgba(255, 107, 53, 0.3);
+  }
+
+  .score-meter-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-top: 8px;
+    font-weight: 500;
+  }
+
+  /* Reasoning breakdown */
   .reasoning {
     background: var(--bg-input);
     border-radius: var(--radius-sm);
-    padding: 18px;
+    padding: 20px;
     font-size: 13px;
     color: var(--text-secondary);
     line-height: 1.8;
-    border-left: 3px solid var(--brand);
     border: 1px solid var(--border-glass);
     border-left: 3px solid var(--brand);
   }
@@ -432,36 +877,72 @@
   .reasoning .factor {
     display: flex;
     justify-content: space-between;
-    padding: 5px 0;
-    border-bottom: 1px solid var(--border-glass);
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    transition: background 0.2s ease;
+  }
+
+  .reasoning .factor:hover {
+    background: rgba(255,255,255,0.02);
+    margin: 0 -8px;
+    padding-left: 8px;
+    padding-right: 8px;
+    border-radius: 4px;
   }
 
   .reasoning .factor:last-child { border-bottom: none; }
 
   .reasoning .factor .pts {
     color: var(--brand);
-    font-weight: 600;
+    font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
 
-  /* Charts */
-  .chart-section { margin-bottom: 32px; }
+  /* Rep brief */
+  .rep-brief-container {
+    display: none;
+    margin-top: 16px;
+    padding: 20px;
+    background: linear-gradient(135deg, rgba(255,107,53,0.06), rgba(255,107,53,0.02));
+    border: 1px solid rgba(255,107,53,0.15);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.8;
+    white-space: pre-wrap;
+    position: relative;
+  }
+
+  .rep-brief-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 107, 53, 0.2), transparent);
+  }
+
+  /* ============================================================
+     CHARTS — Bar charts with gradient fills & animation
+     ============================================================ */
+  .chart-section { margin-bottom: 0; }
 
   .chart-section h3 {
     font-size: 15px;
     font-weight: 600;
-    margin-bottom: 18px;
+    margin-bottom: 20px;
     color: var(--text-primary);
     letter-spacing: -0.2px;
   }
 
-  .bar-chart { display: flex; flex-direction: column; gap: 10px; }
+  .bar-chart { display: flex; flex-direction: column; gap: 12px; }
 
   .bar-row {
     display: grid;
-    grid-template-columns: 140px 1fr 60px;
+    grid-template-columns: 130px 1fr 60px;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
   }
 
   .bar-label {
@@ -471,34 +952,64 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    font-weight: 500;
   }
 
   .bar-track {
-    height: 28px;
-    background: var(--bg-input);
-    border-radius: 6px;
+    height: 30px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 8px;
     overflow: hidden;
     position: relative;
-    border: 1px solid var(--border-glass);
+    border: 1px solid rgba(255,255,255,0.04);
   }
 
   .bar-fill {
     height: 100%;
-    border-radius: 5px;
-    background: var(--gradient-brand);
-    transition: width 0.6s ease;
+    border-radius: 7px;
+    background: linear-gradient(90deg, #FF6B35, #FF8F66, #FFB088);
     min-width: 2px;
-    box-shadow: 0 0 12px rgba(255, 107, 53, 0.2);
+    box-shadow: 0 0 16px rgba(255, 107, 53, 0.25);
+    position: relative;
+    animation: barGrow 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    transform-origin: left;
+  }
+
+  @keyframes barGrow {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+
+  /* Staggered bar animation */
+  .bar-row:nth-child(1) .bar-fill { animation-delay: 0s; }
+  .bar-row:nth-child(2) .bar-fill { animation-delay: 0.05s; }
+  .bar-row:nth-child(3) .bar-fill { animation-delay: 0.1s; }
+  .bar-row:nth-child(4) .bar-fill { animation-delay: 0.15s; }
+  .bar-row:nth-child(5) .bar-fill { animation-delay: 0.2s; }
+  .bar-row:nth-child(6) .bar-fill { animation-delay: 0.25s; }
+  .bar-row:nth-child(7) .bar-fill { animation-delay: 0.3s; }
+
+  .bar-fill::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 60px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12));
+    border-radius: 0 7px 7px 0;
   }
 
   .bar-value {
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 700;
     color: var(--text-primary);
     font-variant-numeric: tabular-nums;
   }
 
-  /* Table */
+  /* ============================================================
+     TABLES — with hover highlights & alternating rows
+     ============================================================ */
   .data-table {
     width: 100%;
     border-collapse: collapse;
@@ -507,7 +1018,7 @@
 
   .data-table th {
     text-align: left;
-    padding: 10px 14px;
+    padding: 12px 14px;
     color: var(--text-muted);
     font-weight: 600;
     text-transform: uppercase;
@@ -521,12 +1032,20 @@
   .data-table th:last-child { border-radius: 0 var(--radius-sm) 0 0; }
 
   .data-table td {
-    padding: 10px 14px;
-    border-bottom: 1px solid var(--border-glass);
+    padding: 11px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
     color: var(--text-secondary);
+    transition: background 0.2s ease;
   }
 
-  .data-table tr:hover td { background: var(--bg-hover); }
+  .data-table tbody tr:nth-child(even) td {
+    background: rgba(255, 255, 255, 0.015);
+  }
+
+  .data-table tr:hover td {
+    background: rgba(255, 107, 53, 0.04) !important;
+  }
+
   .data-table td:first-child { color: var(--text-primary); font-weight: 500; }
 
   .data-table .rank-cell {
@@ -545,7 +1064,9 @@
     font-weight: 700;
   }
 
-  /* Batch results */
+  /* ============================================================
+     BATCH TABLE
+     ============================================================ */
   .batch-results-container { overflow-x: auto; }
 
   .batch-table {
@@ -556,7 +1077,7 @@
 
   .batch-table th {
     text-align: left;
-    padding: 8px 10px;
+    padding: 10px 12px;
     color: var(--text-muted);
     font-weight: 600;
     text-transform: uppercase;
@@ -568,17 +1089,24 @@
   }
 
   .batch-table td {
-    padding: 8px 10px;
-    border-bottom: 1px solid var(--border-glass);
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
     color: var(--text-secondary);
     white-space: nowrap;
+    transition: background 0.2s ease;
   }
 
-  .batch-table tr:hover td { background: var(--bg-hover); }
+  .batch-table tbody tr:nth-child(even) td {
+    background: rgba(255, 255, 255, 0.015);
+  }
+
+  .batch-table tr:hover td {
+    background: rgba(255, 107, 53, 0.04) !important;
+  }
 
   .mini-badge {
     display: inline-block;
-    padding: 3px 10px;
+    padding: 3px 12px;
     border-radius: var(--radius-pill);
     font-size: 11px;
     font-weight: 600;
@@ -588,7 +1116,67 @@
   .mini-tier-2 { background: var(--yellow-dim); color: var(--yellow); }
   .mini-tier-3 { background: var(--red-dim); color: var(--red); }
 
-  /* Analysis grid */
+  /* ============================================================
+     ANALYSIS — Pipeline hero + 2x2 chart grid
+     ============================================================ */
+  .pipeline-hero {
+    background: linear-gradient(135deg, rgba(255, 107, 53, 0.08), rgba(255, 107, 53, 0.02) 60%);
+    border: 1px solid rgba(255, 107, 53, 0.15);
+  }
+
+  .pipeline-hero::before {
+    background: linear-gradient(90deg, transparent, rgba(255, 107, 53, 0.2), transparent) !important;
+  }
+
+  .pipeline-stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-top: 16px;
+  }
+
+  .pipeline-hero-stat {
+    text-align: center;
+    padding: 24px 16px;
+    background: rgba(255,255,255,0.03);
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(255,255,255,0.05);
+    transition: var(--transition);
+  }
+
+  .pipeline-hero-stat:hover {
+    border-color: rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    transform: translateY(-2px);
+  }
+
+  .pipeline-hero-stat .big-num {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    animation: numberReveal 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  @keyframes numberReveal {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .pipeline-hero-stat:nth-child(1) .big-num { animation-delay: 0.1s; }
+  .pipeline-hero-stat:nth-child(2) .big-num { animation-delay: 0.2s; }
+  .pipeline-hero-stat:nth-child(3) .big-num { animation-delay: 0.3s; }
+  .pipeline-hero-stat:nth-child(4) .big-num { animation-delay: 0.4s; }
+
+  .pipeline-hero-stat .stat-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-top: 8px;
+    font-weight: 600;
+  }
+
   .analysis-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -597,12 +1185,20 @@
 
   @media (max-width: 900px) { .analysis-grid { grid-template-columns: 1fr; } }
 
+  /* Chart cards get a colored gradient top border */
+  .analysis-grid > .card::before {
+    height: 2px !important;
+    background: linear-gradient(90deg, var(--brand), var(--brand-light), transparent 70%) !important;
+  }
+
   .full-width { grid-column: 1 / -1; }
 
-  /* Batch stats row */
+  /* ============================================================
+     BATCH STATS ROW
+     ============================================================ */
   .batch-stats {
     display: flex;
-    gap: 16px;
+    gap: 14px;
     margin-bottom: 20px;
     flex-wrap: wrap;
   }
@@ -610,25 +1206,27 @@
   .batch-stat-item {
     background: var(--bg-input);
     border-radius: var(--radius-sm);
-    padding: 14px 22px;
+    padding: 16px 24px;
     text-align: center;
     flex: 1;
-    min-width: 120px;
+    min-width: 110px;
     border: 1px solid var(--border-glass);
     transition: var(--transition);
   }
 
   .batch-stat-item:hover {
     border-color: rgba(255, 255, 255, 0.1);
+    transform: translateY(-2px);
   }
 
   .batch-stat-item .num {
-    font-size: 24px;
-    font-weight: 700;
+    font-size: 28px;
+    font-weight: 800;
     background: var(--gradient-brand);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
+    letter-spacing: -0.5px;
   }
 
   .batch-stat-item .lbl {
@@ -640,156 +1238,42 @@
     font-weight: 600;
   }
 
-  /* Subtitle */
-  .subtitle {
-    font-size: 13px;
-    color: var(--text-muted);
-    margin-bottom: 24px;
-    line-height: 1.7;
+  /* ============================================================
+     DISTRIBUTION CHART
+     ============================================================ */
+  .dist-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 70px;
+    margin: 16px 0 8px;
   }
 
-  /* CSV hint */
-  .csv-hint {
-    background: var(--bg-input);
-    border: 1px dashed rgba(255, 255, 255, 0.08);
-    border-radius: var(--radius-sm);
-    padding: 14px 18px;
-    margin-bottom: 16px;
-    font-size: 12px;
-    color: var(--text-muted);
-    font-family: 'SF Mono', 'Fira Code', 'JetBrains Mono', monospace;
+  .dist-bar {
+    flex: 1;
+    border-radius: 3px 3px 0 0;
+    min-height: 3px;
+    transition: height 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    opacity: 0.85;
   }
 
-  /* Score meter */
-  .score-meter {
-    width: 100%;
-    height: 8px;
-    background: var(--bg-input);
-    border-radius: 4px;
-    margin-top: 14px;
-    overflow: hidden;
-    border: 1px solid var(--border-glass);
+  .dist-bar:hover {
+    opacity: 1;
+    filter: brightness(1.2);
   }
 
-  .score-meter-fill {
-    height: 100%;
-    border-radius: 4px;
-    transition: width 0.5s ease;
-  }
-
-  .score-meter-labels {
+  .dist-labels {
     display: flex;
     justify-content: space-between;
     font-size: 10px;
     color: var(--text-muted);
-    margin-top: 6px;
     font-weight: 500;
   }
 
-  /* Animations */
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  .animate-in { animation: fadeIn 0.35s ease forwards; }
-
-  /* Scrollbar */
-  ::-webkit-scrollbar { width: 6px; height: 6px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.08); border-radius: 3px; }
-  ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.15); }
-
-  /* Drag & drop zone */
-  .drop-zone {
-    border: 2px dashed rgba(255, 255, 255, 0.1);
-    border-radius: var(--radius);
-    padding: 40px 24px;
-    text-align: center;
-    transition: var(--transition);
-    cursor: pointer;
-    position: relative;
-    background: var(--bg-input);
-    margin-bottom: 16px;
-  }
-
-  .drop-zone:hover, .drop-zone.drag-over {
-    border-color: var(--brand);
-    background: rgba(255, 107, 53, 0.05);
-    box-shadow: inset 0 0 30px rgba(255, 107, 53, 0.05);
-  }
-
-  .drop-zone .drop-icon {
-    font-size: 36px;
-    margin-bottom: 8px;
-    opacity: 0.5;
-  }
-
-  .drop-zone .drop-text {
-    font-size: 14px;
-    color: var(--text-secondary);
-    font-weight: 500;
-  }
-
-  .drop-zone .drop-hint {
-    font-size: 12px;
-    color: var(--text-muted);
-    margin-top: 6px;
-  }
-
-  .drop-zone input[type="file"] {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    cursor: pointer;
-  }
-
-  /* Live score preview */
-  .live-score {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 16px 20px;
-    background: var(--bg-input);
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--border-glass);
-    margin-bottom: 16px;
-    transition: var(--transition);
-  }
-
-  .live-score-number {
-    font-size: 36px;
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-    min-width: 60px;
-    transition: var(--transition);
-  }
-
-  .live-score-bar {
-    flex: 1;
-    height: 10px;
-    background: rgba(255,255,255,0.05);
-    border-radius: 5px;
-    overflow: hidden;
-  }
-
-  .live-score-bar-fill {
-    height: 100%;
-    border-radius: 5px;
-    transition: width 0.4s ease, background 0.4s ease;
-  }
-
-  .live-score-tier {
-    font-size: 12px;
-    font-weight: 700;
-    padding: 4px 14px;
-    border-radius: var(--radius-pill);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    white-space: nowrap;
-  }
-
-  /* Pipeline impact card */
+  /* ============================================================
+     PIPELINE IMPACT
+     ============================================================ */
   .pipeline-card {
     background: linear-gradient(135deg, rgba(255, 107, 53, 0.08), rgba(255, 107, 53, 0.02));
     border: 1px solid rgba(255, 107, 53, 0.15);
@@ -804,15 +1288,22 @@
 
   .pipeline-stat {
     text-align: center;
-    padding: 16px;
+    padding: 20px;
     background: rgba(255,255,255,0.03);
     border-radius: var(--radius-sm);
     border: 1px solid var(--border-glass);
+    transition: var(--transition);
+  }
+
+  .pipeline-stat:hover {
+    border-color: rgba(255,255,255,0.1);
+    transform: translateY(-2px);
   }
 
   .pipeline-stat .num {
-    font-size: 24px;
-    font-weight: 700;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
   }
 
   .pipeline-stat .lbl {
@@ -820,90 +1311,267 @@
     color: var(--text-muted);
     text-transform: uppercase;
     letter-spacing: 0.8px;
-    margin-top: 4px;
+    margin-top: 6px;
     font-weight: 600;
   }
 
-  @media (max-width: 700px) { .pipeline-grid { grid-template-columns: 1fr 1fr; } }
-
-  /* Distribution chart */
-  .dist-chart {
-    display: flex;
-    align-items: flex-end;
-    gap: 3px;
-    height: 60px;
-    margin: 16px 0 8px;
+  @media (max-width: 700px) {
+    .pipeline-grid, .pipeline-stats-row { grid-template-columns: 1fr 1fr; }
   }
 
-  .dist-bar {
-    flex: 1;
-    border-radius: 2px 2px 0 0;
-    min-height: 2px;
-    transition: height 0.4s ease;
-  }
-
-  .dist-labels {
-    display: flex;
-    justify-content: space-between;
-    font-size: 10px;
-    color: var(--text-muted);
-  }
-
-  /* Export button */
-  .btn-export {
-    background: transparent;
-    border: 1px solid var(--border-glass);
-    color: var(--text-secondary);
-    padding: 8px 16px;
-    font-size: 12px;
-    border-radius: var(--radius-pill);
-    cursor: pointer;
+  /* ============================================================
+     DROP ZONE — Animated dashed border
+     ============================================================ */
+  .drop-zone {
+    border: 2px dashed rgba(255, 107, 53, 0.2);
+    border-radius: var(--radius);
+    padding: 56px 32px;
+    text-align: center;
     transition: var(--transition);
-    font-weight: 600;
-    font-family: inherit;
+    cursor: pointer;
+    position: relative;
+    background: rgba(255, 107, 53, 0.02);
+    margin-bottom: 20px;
+    animation: borderPulse 3s ease-in-out infinite;
   }
 
-  .btn-export:hover {
+  @keyframes borderPulse {
+    0%, 100% { border-color: rgba(255, 107, 53, 0.15); }
+    50% { border-color: rgba(255, 107, 53, 0.35); }
+  }
+
+  .drop-zone:hover, .drop-zone.drag-over {
     border-color: var(--brand);
+    background: rgba(255, 107, 53, 0.06);
+    box-shadow: inset 0 0 40px rgba(255, 107, 53, 0.04), 0 0 30px rgba(255, 107, 53, 0.05);
+    animation: none;
+    transform: scale(1.005);
+  }
+
+  .drop-zone .drop-icon {
+    margin-bottom: 12px;
+    opacity: 0.4;
     color: var(--brand);
   }
 
-  /* Select dropdown arrow for dark mode */
-  select {
-    appearance: none;
-    -webkit-appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238B92A8' d='M2 4l4 4 4-4'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 14px center;
-    padding-right: 36px;
+  .drop-zone .drop-text {
+    font-size: 15px;
+    color: var(--text-secondary);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .drop-zone .drop-hint {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .drop-zone input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .csv-hint {
+    background: var(--bg-input);
+    border: 1px dashed rgba(255, 255, 255, 0.06);
+    border-radius: var(--radius-sm);
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    font-size: 12px;
+    color: var(--text-muted);
+    font-family: 'SF Mono', 'Fira Code', 'JetBrains Mono', monospace;
+  }
+
+  /* ============================================================
+     MODAL
+     ============================================================ */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.65);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-card {
+    max-width: 520px;
+    width: 92%;
+    margin: auto;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.6);
+    border-color: rgba(255,255,255,0.1);
+  }
+
+  .modal-card:hover {
+    transform: none;
+  }
+
+  .modal-close {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 22px;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 6px;
+    transition: var(--transition);
+    line-height: 1;
+  }
+
+  .modal-close:hover {
+    color: var(--text-primary);
+    background: rgba(255,255,255,0.05);
+  }
+
+  /* ============================================================
+     AI INSIGHTS BOX
+     ============================================================ */
+  .ai-insights-box {
+    display: none;
+    margin-bottom: 20px;
+    padding: 20px;
+    background: linear-gradient(135deg, rgba(255,107,53,0.06), rgba(255,107,53,0.02));
+    border: 1px solid rgba(255,107,53,0.15);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.8;
+    white-space: pre-wrap;
+    position: relative;
+  }
+
+  .ai-insights-box::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 107, 53, 0.2), transparent);
+  }
+
+  /* ============================================================
+     FOOTER
+     ============================================================ */
+  .site-footer {
+    text-align: center;
+    padding: 48px 44px;
+    font-size: 13px;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border-glass);
+    letter-spacing: 0.3px;
+    position: relative;
+    font-weight: 500;
+  }
+
+  .site-footer::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 107, 53, 0.15), transparent);
+  }
+
+  .footer-brand {
+    font-weight: 700;
+    background: var(--gradient-brand);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* ============================================================
+     ANIMATIONS
+     ============================================================ */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .animate-in { animation: fadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+
+  /* Entrance stagger for cards */
+  @keyframes cardEntrance {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .tab-content.active .card {
+    animation: cardEntrance 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+
+  .tab-content.active .card:nth-child(1) { animation-delay: 0.05s; }
+  .tab-content.active .card:nth-child(2) { animation-delay: 0.12s; }
+  .tab-content.active .card:nth-child(3) { animation-delay: 0.19s; }
+  .tab-content.active .card:nth-child(4) { animation-delay: 0.26s; }
+  .tab-content.active .card:nth-child(5) { animation-delay: 0.33s; }
+
+  /* ============================================================
+     SCROLLBAR
+     ============================================================ */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.08); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.15); }
+
+  /* ============================================================
+     RESPONSIVE
+     ============================================================ */
+  @media (max-width: 768px) {
+    .header { padding: 0 20px; height: 64px; }
+    .tab-bar { padding: 12px 20px; top: 64px; }
+    .tab-content { padding: 24px 20px 48px; }
+    .header-meta { gap: 10px; }
+    .header-label { display: none; }
+    .router-columns { grid-template-columns: 1fr; }
+    .analysis-grid { grid-template-columns: 1fr; }
+    .pipeline-stats-row { grid-template-columns: 1fr 1fr; }
+    .pipeline-grid { grid-template-columns: 1fr 1fr; }
+    .bar-row { grid-template-columns: 100px 1fr 50px; }
+    .nl-input-row { flex-direction: column; }
+    .site-footer { padding: 32px 20px; }
   }
 </style>
 </head>
 <body>
 
-<div class="header">
+<!-- ============================================================
+     HEADER
+     ============================================================ -->
+<header class="header">
   <div class="logo">
     <div class="logo-icon">H</div>
     <span>Hearth</span>&nbsp;Lead Router
   </div>
   <div class="header-meta">
-    <span><span class="dot"></span> System Active</span>
-    <span>GTM Engineering Case Study</span>
-    <button onclick="toggleSettings()" style="background:none;border:1px solid var(--border-glass);color:var(--text-secondary);padding:6px 12px;border-radius:var(--radius-pill);cursor:pointer;font-size:12px;font-family:inherit;transition:var(--transition);" onmouseover="this.style.borderColor='var(--brand)';this.style.color='var(--brand)'" onmouseout="this.style.borderColor='var(--border-glass)';this.style.color='var(--text-secondary)'">&nbsp;AI Settings</button>
+    <span class="status-badge"><span class="dot"></span> System Active</span>
+    <span class="header-label">GTM Engineering Case Study</span>
+    <button onclick="toggleSettings()" class="btn-settings">&#9881; AI Settings</button>
   </div>
-</div>
+</header>
 
-<!-- AI Settings Modal -->
-<div id="settings-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(8px);z-index:200;display:none;align-items:center;justify-content:center;">
-  <div class="card" style="max-width:500px;width:90%;margin:auto;position:relative;">
+<!-- ============================================================
+     AI SETTINGS MODAL
+     ============================================================ -->
+<div id="settings-modal" class="modal-overlay" style="display:none;">
+  <div class="card modal-card">
     <div class="card-title" style="justify-content:space-between;">
-      <div style="display:flex;align-items:center;gap:8px;"><div class="icon" style="background:var(--brand-glow);color:var(--brand);">&#9881;</div> AI Configuration</div>
-      <button onclick="toggleSettings()" style="background:none;border:none;color:var(--text-muted);font-size:20px;cursor:pointer;">&times;</button>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="icon" style="background:var(--brand-glow);color:var(--brand);">&#9881;</div>
+        AI Configuration
+      </div>
+      <button onclick="toggleSettings()" class="modal-close">&times;</button>
     </div>
     <p class="subtitle">Connect to a Claude API proxy worker to enable AI-powered features: natural language lead input, rep briefs, and batch intelligence.</p>
     <div class="form-group" style="margin-bottom:16px;">
       <label>Worker URL</label>
-      <input type="text" id="worker-url" placeholder="https://hearth-router-ai.your-account.workers.dev" style="font-family:'SF Mono','Fira Code',monospace;font-size:12px;">
+      <input type="text" id="worker-url" placeholder="https://hearth-router-ai.your-account.workers.dev" class="mono-input">
     </div>
     <div class="btn-row">
       <button class="btn btn-primary" onclick="testAI()">Test Connection</button>
@@ -912,145 +1580,208 @@
   </div>
 </div>
 
-<div class="tab-bar">
+<!-- ============================================================
+     TAB BAR
+     ============================================================ -->
+<nav class="tab-bar">
   <button class="tab-btn active" onclick="switchTab('router')">Lead Router</button>
   <button class="tab-btn" onclick="switchTab('analysis')">Analysis</button>
   <button class="tab-btn" onclick="switchTab('batch')">Batch Router</button>
-</div>
+</nav>
 
-<!-- TAB 1: Lead Router -->
+<!-- ============================================================
+     TAB 1: LEAD ROUTER
+     ============================================================ -->
 <div id="tab-router" class="tab-content active">
-  <div class="card">
+
+  <!-- NL Input — Prominent hero card -->
+  <div class="card nl-hero-card">
     <div class="card-title">
-      <div class="icon" style="background:var(--brand-glow);color:var(--brand);">&#9889;</div>
-      Route a Lead
+      <div class="icon" style="background:rgba(255,107,53,0.12);color:var(--brand);">
+        <svg class="ai-sparkle" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.09 6.26L20.18 10l-6.09 1.74L12 18l-2.09-6.26L3.82 10l6.09-1.74L12 2z"/><path d="M5 3l.84 2.52L8.36 6.5l-2.52.84L5 10l-.84-2.52L1.64 6.5l2.52-.84L5 3z" opacity=".5"/><path d="M19 13l.84 2.52 2.52.84-2.52.84L19 20l-.84-2.52-2.52-.84 2.52-.84L19 13z" opacity=".35"/></svg>
+      </div>
+      AI-Powered Lead Parsing
     </div>
-    <p class="subtitle">Enter the lead's attributes below, or use natural language with AI.</p>
-    <div id="nl-input" class="form-group" style="margin-bottom:20px;">
-      <label>AI Natural Language Input</label>
-      <div style="display:flex;gap:8px;">
-        <input type="text" id="nl-text" placeholder='Try: "$8M plumber from Bing, brand campaign, MQL"' style="flex:1;">
-        <button class="btn btn-primary" onclick="parseNaturalLanguage()" style="padding:10px 20px;white-space:nowrap;">Parse & Score</button>
-      </div>
-      <div id="nl-status" style="font-size:11px;color:var(--text-muted);margin-top:4px;"></div>
-    </div>
-    <div class="form-grid">
-      <div class="form-group">
-        <label>Channel</label>
-        <select id="channel">
-          <option value="bing">Bing</option>
-          <option value="google" selected>Google</option>
-          <option value="meta">Meta</option>
-          <option value="tiktok">TikTok</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>Revenue Band</label>
-        <select id="revenue">
-          <option value="25m">$25,000,000 and greater</option>
-          <option value="10m">$10,000,000 to $24,999,999</option>
-          <option value="5m">$5,000,000 to $9,999,999</option>
-          <option value="1m" selected>$1,000,000 to $4,999,999</option>
-          <option value="500k">$500,000 to $999,999</option>
-          <option value="250k">$250,000 to $499,999</option>
-          <option value="lt250k">Less than $250,000</option>
-          <option value="personal">Personal Loan Inquiry</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>Campaign Vertical</label>
-        <select id="vertical">
-          <option value="other">Other</option>
-          <option value="roofing">Roofing</option>
-          <option value="hvac">HVAC</option>
-          <option value="plumbing">Plumbing</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <div class="checkbox-group">
-          <input type="checkbox" id="brand">
-          <label for="brand">Brand Campaign</label>
+    <div id="nl-input">
+      <div class="nl-input-row">
+        <div class="nl-input-field">
+          <svg class="sparkle-svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.09 6.26L20.18 10l-6.09 1.74L12 18l-2.09-6.26L3.82 10l6.09-1.74L12 2z"/></svg>
+          <input type="text" id="nl-text" placeholder='Try: "$8M plumber from Bing, brand campaign, MQL"'>
         </div>
-        <div class="checkbox-group">
-          <input type="checkbox" id="mql">
-          <label for="mql">MQL</label>
-        </div>
+        <button class="btn btn-primary" onclick="parseNaturalLanguage()" style="white-space:nowrap;">Parse &amp; Score</button>
       </div>
-    </div>
-    <div id="live-score" class="live-score" style="display:none;">
-      <div id="live-num" class="live-score-number" style="color:var(--text-muted)">0</div>
-      <div style="flex:1;">
-        <div class="live-score-bar"><div id="live-bar" class="live-score-bar-fill" style="width:0%"></div></div>
-      </div>
-      <div id="live-tier" class="live-score-tier" style="background:var(--bg-hover);color:var(--text-muted);">--</div>
-    </div>
-    <div class="btn-row">
-      <button class="btn btn-primary" onclick="routeLead()">Route Lead</button>
-      <button class="btn btn-secondary" onclick="resetForm()">Reset</button>
+      <div id="nl-status" style="font-size:11px;color:var(--text-muted);margin-top:6px;"></div>
     </div>
   </div>
 
-  <div id="result-panel" class="result-panel card">
-    <div class="card-title">
-      <div class="icon" style="background:var(--blue-dim);color:var(--blue);">&#9670;</div>
-      Routing Decision
-    </div>
-    <div class="result-header">
-      <div id="tier-badge" class="tier-badge"></div>
-      <div id="priority-tag" class="priority-tag"></div>
-    </div>
-    <div class="result-grid">
-      <div class="result-stat">
-        <div class="label">Score</div>
-        <div class="value" id="r-score"></div>
+  <!-- Side-by-side: Form + Result -->
+  <div class="router-columns">
+
+    <!-- LEFT: Lead form -->
+    <div class="card" style="overflow:visible;">
+      <div class="card-title">
+        <div class="icon" style="background:var(--brand-glow);color:var(--brand);">&#9889;</div>
+        Lead Attributes
       </div>
-      <div class="result-stat">
-        <div class="label">Assigned Rep</div>
-        <div class="value" id="r-rep"></div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Channel</label>
+          <select id="channel">
+            <option value="bing">Bing</option>
+            <option value="google" selected>Google</option>
+            <option value="meta">Meta</option>
+            <option value="tiktok">TikTok</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Revenue Band</label>
+          <select id="revenue">
+            <option value="25m">$25,000,000 and greater</option>
+            <option value="10m">$10,000,000 to $24,999,999</option>
+            <option value="5m">$5,000,000 to $9,999,999</option>
+            <option value="1m" selected>$1,000,000 to $4,999,999</option>
+            <option value="500k">$500,000 to $999,999</option>
+            <option value="250k">$250,000 to $499,999</option>
+            <option value="lt250k">Less than $250,000</option>
+            <option value="personal">Personal Loan Inquiry</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Campaign Vertical</label>
+          <select id="vertical">
+            <option value="other">Other</option>
+            <option value="roofing">Roofing</option>
+            <option value="hvac">HVAC</option>
+            <option value="plumbing">Plumbing</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <div class="checkbox-group">
+            <input type="checkbox" id="brand">
+            <label for="brand">Brand Campaign</label>
+          </div>
+          <div class="checkbox-group">
+            <input type="checkbox" id="mql">
+            <label for="mql">MQL</label>
+          </div>
+        </div>
       </div>
-      <div class="result-stat">
-        <div class="label">SLA</div>
-        <div class="value" id="r-sla"></div>
+
+      <!-- Live Score Gauge -->
+      <div id="live-score" class="live-score" style="display:none;">
+        <div id="live-num" style="color:var(--text-muted)">0</div>
+        <div class="live-score-detail">
+          <div class="live-score-detail-label">Score Preview</div>
+          <div class="live-score-bar"><div id="live-bar" class="live-score-bar-fill" style="width:0%"></div></div>
+          <div class="live-score-scale"><span>0</span><span>30</span><span>55</span><span>95</span></div>
+        </div>
+        <div id="live-tier" style="background:var(--bg-hover);color:var(--text-muted);font-size:11px;font-weight:700;padding:6px 16px;border-radius:var(--radius-pill);text-transform:uppercase;letter-spacing:0.8px;white-space:nowrap;">--</div>
       </div>
-      <div class="result-stat">
-        <div class="label">Tier</div>
-        <div class="value" id="r-tier"></div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="routeLead()">Route Lead</button>
+        <button class="btn btn-secondary" onclick="resetForm()">Reset</button>
       </div>
     </div>
-    <div class="score-meter">
-      <div id="score-meter-fill" class="score-meter-fill"></div>
+
+    <!-- RIGHT: Result panel -->
+    <div class="result-column">
+      <div id="result-panel" class="result-panel card">
+        <div class="card-title">
+          <div class="icon" style="background:var(--blue-dim);color:var(--blue);">&#9670;</div>
+          Routing Decision
+        </div>
+        <div class="result-header">
+          <div id="tier-badge" class="tier-badge"></div>
+          <div id="priority-tag" class="priority-tag"></div>
+        </div>
+        <div class="result-grid">
+          <div class="result-stat">
+            <div class="label">Score</div>
+            <div class="value" id="r-score"></div>
+          </div>
+          <div class="result-stat">
+            <div class="label">Assigned Rep</div>
+            <div class="value" id="r-rep"></div>
+          </div>
+          <div class="result-stat">
+            <div class="label">SLA</div>
+            <div class="value" id="r-sla"></div>
+          </div>
+          <div class="result-stat">
+            <div class="label">Tier</div>
+            <div class="value" id="r-tier"></div>
+          </div>
+        </div>
+        <div class="score-meter">
+          <div id="score-meter-fill" class="score-meter-fill"></div>
+        </div>
+        <div class="score-meter-labels">
+          <span>0</span>
+          <span style="color:var(--red);">Tier 3 (&lt;30)</span>
+          <span style="color:var(--yellow);">Tier 2 (30-54)</span>
+          <span style="color:var(--green);">Tier 1 (55+)</span>
+          <span>95</span>
+        </div>
+        <div id="reasoning" class="reasoning" style="margin-top:16px;"></div>
+        <div style="margin-top:16px;">
+          <button class="btn btn-primary" onclick="generateRepBrief()" style="padding:9px 20px;font-size:12px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0;"><path d="M12 2l2.09 6.26L20.18 10l-6.09 1.74L12 18l-2.09-6.26L3.82 10l6.09-1.74L12 2z"/></svg>
+            Generate AI Rep Brief
+          </button>
+        </div>
+        <div id="rep-brief" class="rep-brief-container"></div>
+      </div>
+
+      <!-- Placeholder shown when no result -->
+      <div class="result-placeholder">
+        <div class="placeholder-icon">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" opacity="0.35">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M12 8v4l3 3"/>
+          </svg>
+        </div>
+        <p class="placeholder-text">Route a lead to see the scoring breakdown and rep assignment</p>
+        <p class="placeholder-hint">Fill in attributes or use AI parsing</p>
+      </div>
     </div>
-    <div class="score-meter-labels">
-      <span>0</span>
-      <span style="color:var(--red);">Tier 3 (&lt;30)</span>
-      <span style="color:var(--yellow);">Tier 2 (30-54)</span>
-      <span style="color:var(--green);">Tier 1 (55+)</span>
-      <span>95</span>
-    </div>
-    <div id="reasoning" class="reasoning" style="margin-top:16px;"></div>
-    <div style="margin-top:16px;">
-      <button class="btn btn-primary" onclick="generateRepBrief()" style="padding:8px 18px;font-size:12px;">Generate AI Rep Brief</button>
-    </div>
-    <div id="rep-brief" style="display:none;margin-top:16px;padding:16px;background:linear-gradient(135deg,rgba(255,107,53,0.06),rgba(255,107,53,0.02));border:1px solid rgba(255,107,53,0.15);border-radius:var(--radius-sm);font-size:13px;color:var(--text-secondary);line-height:1.8;white-space:pre-wrap;"></div>
+
   </div>
 </div>
 
-<!-- TAB 2: Analysis -->
+<!-- ============================================================
+     TAB 2: ANALYSIS
+     ============================================================ -->
 <div id="tab-analysis" class="tab-content">
-  <div class="card pipeline-card">
+
+  <!-- Pipeline Hero Card -->
+  <div class="card pipeline-hero">
     <div class="card-title">
       <div class="icon" style="background:var(--brand-glow);color:var(--brand);">&#9632;</div>
       Pipeline Overview
     </div>
     <p class="subtitle">6,220 inbound leads analyzed (Oct 2025 - Apr 2026). Three datasets joined: leads, activities (183K), and opportunities (791).</p>
-    <div class="pipeline-grid">
-      <div class="pipeline-stat"><div class="num" style="background:var(--gradient-brand);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">6,220</div><div class="lbl">Total Leads</div></div>
-      <div class="pipeline-stat"><div class="num" style="color:var(--yellow);">791</div><div class="lbl">Opportunities (12.7%)</div></div>
-      <div class="pipeline-stat"><div class="num" style="color:var(--green);">747</div><div class="lbl">Won (12.0%)</div></div>
-      <div class="pipeline-stat"><div class="num" style="background:var(--gradient-brand);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">$1,509</div><div class="lbl">Avg ARR</div></div>
+    <div class="pipeline-stats-row">
+      <div class="pipeline-hero-stat">
+        <div class="big-num" style="background:var(--gradient-brand);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">6,220</div>
+        <div class="stat-label">Total Leads</div>
+      </div>
+      <div class="pipeline-hero-stat">
+        <div class="big-num" style="color:var(--yellow);">791</div>
+        <div class="stat-label">Opportunities (12.7%)</div>
+      </div>
+      <div class="pipeline-hero-stat">
+        <div class="big-num" style="color:var(--green);">747</div>
+        <div class="stat-label">Won (12.0%)</div>
+      </div>
+      <div class="pipeline-hero-stat">
+        <div class="big-num" style="background:var(--gradient-brand);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">$1,509</div>
+        <div class="stat-label">Avg ARR</div>
+      </div>
     </div>
   </div>
 
+  <!-- 2x2 Chart Grid -->
   <div class="analysis-grid">
     <div class="card chart-section">
       <h3>Win Rate by Channel</h3>
@@ -1073,7 +1804,9 @@
   </div>
 </div>
 
-<!-- TAB 3: Batch Router -->
+<!-- ============================================================
+     TAB 3: BATCH ROUTER
+     ============================================================ -->
 <div id="tab-batch" class="tab-content">
   <div class="card">
     <div class="card-title">
@@ -1081,12 +1814,22 @@
       Batch Lead Router
     </div>
     <p class="subtitle">Upload a CSV file or paste data directly. Required columns: channel, revenue, vertical, brand, mql. Each row will be scored and routed automatically.</p>
+
+    <!-- Large drop zone -->
     <div class="drop-zone" id="drop-zone">
       <input type="file" id="csv-file" accept=".csv,.tsv,.txt" onchange="handleFileUpload(event)">
-      <div class="drop-icon">&#128196;</div>
-      <div class="drop-text">Drag & drop a CSV file here, or click to browse</div>
+      <div class="drop-icon">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="12" y1="18" x2="12" y2="12"/>
+          <polyline points="9 15 12 12 15 15"/>
+        </svg>
+      </div>
+      <div class="drop-text">Drag &amp; drop a CSV file here, or click to browse</div>
       <div class="drop-hint">Accepts .csv files with lead data</div>
     </div>
+
     <div class="csv-hint">Expected format: channel,revenue,vertical,brand,mql</div>
     <div class="form-group">
       <label>CSV Data</label>
@@ -1106,25 +1849,29 @@ google,10m,other,false,true</textarea>
     </div>
   </div>
 
+  <!-- Batch Results -->
   <div id="batch-results" class="card" style="display:none;">
     <div class="card-title" style="justify-content:space-between;">
-      <div style="display:flex;align-items:center;gap:8px;">
+      <div style="display:flex;align-items:center;gap:10px;">
         <div class="icon" style="background:var(--green-dim);color:var(--green);">&#10003;</div>
         Batch Results
       </div>
       <div style="display:flex;gap:8px;">
-        <button class="btn-export" onclick="generateBatchInsights()" style="border-color:var(--brand);color:var(--brand);">AI Insights</button>
+        <button class="btn-export" onclick="generateBatchInsights()" style="border-color:rgba(255,107,53,0.3);color:var(--brand);">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-1px;margin-right:4px;"><path d="M12 2l2.09 6.26L20.18 10l-6.09 1.74L12 18l-2.09-6.26L3.82 10l6.09-1.74L12 2z"/></svg>AI Insights
+        </button>
         <button class="btn-export" onclick="exportCSV()">Export CSV</button>
       </div>
     </div>
     <div id="batch-stats" class="batch-stats"></div>
-    <div id="batch-ai-insights" style="display:none;margin-bottom:20px;padding:16px;background:linear-gradient(135deg,rgba(255,107,53,0.06),rgba(255,107,53,0.02));border:1px solid rgba(255,107,53,0.15);border-radius:var(--radius-sm);font-size:13px;color:var(--text-secondary);line-height:1.8;white-space:pre-wrap;"></div>
+    <div id="batch-ai-insights" class="ai-insights-box"></div>
     <div id="batch-dist" style="margin-bottom:20px;"></div>
     <div class="batch-results-container">
       <table class="batch-table" id="batch-table"></table>
     </div>
   </div>
 
+  <!-- Pipeline Impact -->
   <div id="pipeline-impact" class="card pipeline-card" style="display:none;">
     <div class="card-title">
       <div class="icon" style="background:var(--brand-glow);color:var(--brand);">&#9650;</div>
@@ -1135,6 +1882,16 @@ google,10m,other,false,true</textarea>
   </div>
 </div>
 
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<footer class="site-footer">
+  Built by <span class="footer-brand">Rauful Hossain</span> &mdash; GTM Engineering Case Study
+</footer>
+
+<!-- ============================================================
+     JAVASCRIPT — Byte-for-byte identical to original
+     ============================================================ -->
 <script>
   // --- Scoring configuration ---
   const REVENUE_SCORES = {
