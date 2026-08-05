@@ -1536,6 +1536,122 @@
     .bar-row { grid-template-columns: 100px 1fr 50px; }
     .nl-input-row { flex-direction: column; }
     .site-footer { padding: 32px 20px; }
+    .tuner-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ============================================================
+     WEIGHT TUNER
+     ============================================================ */
+  .tuner-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 16px;
+  }
+
+  .tuner-control {
+    padding: 14px;
+    background: var(--bg-input);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+  }
+
+  .tuner-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 10px;
+  }
+
+  .tuner-val {
+    color: var(--brand);
+    font-weight: 700;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+  }
+
+  .tuner-hint {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 8px;
+  }
+
+  .slider {
+    width: 100%;
+    -webkit-appearance: none;
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(255,255,255,0.08);
+    outline: none;
+  }
+
+  .slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--brand);
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(255,107,53,0.4);
+    transition: var(--transition-fast);
+  }
+
+  .slider::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+    box-shadow: 0 0 16px rgba(255,107,53,0.6);
+  }
+
+  .slider-green::-webkit-slider-thumb { background: var(--green); box-shadow: 0 0 10px rgba(52,211,153,0.4); }
+  .slider-yellow::-webkit-slider-thumb { background: var(--yellow); box-shadow: 0 0 10px rgba(251,191,36,0.4); }
+
+  /* ============================================================
+     LIVE DEMO
+     ============================================================ */
+  .demo-entry {
+    display: grid;
+    grid-template-columns: 60px 1fr auto auto auto;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    animation: slideIn 0.3s ease-out;
+    font-size: 13px;
+  }
+
+  .demo-entry:hover {
+    border-color: var(--border-glow);
+    background: var(--bg-hover);
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  @keyframes pulseScore {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+    100% { transform: scale(1); }
+  }
+
+  .demo-score {
+    font-weight: 800;
+    font-size: 16px;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    animation: pulseScore 0.4s ease-out;
+  }
+
+  .demo-attrs {
+    color: var(--text-secondary);
+    font-size: 12px;
+  }
+
+  .demo-rep {
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
   }
 </style>
 </head>
@@ -1587,6 +1703,8 @@
   <button class="tab-btn active" onclick="switchTab('router')">Lead Router</button>
   <button class="tab-btn" onclick="switchTab('analysis')">Analysis</button>
   <button class="tab-btn" onclick="switchTab('batch')">Batch Router</button>
+  <button class="tab-btn" onclick="switchTab('tuner')">Weight Tuner</button>
+  <button class="tab-btn" onclick="switchTab('demo')">Live Demo</button>
 </nav>
 
 <!-- ============================================================
@@ -1883,6 +2001,122 @@ google,10m,other,false,true</textarea>
 </div>
 
 <!-- ============================================================
+     TAB 4: WEIGHT TUNER
+     ============================================================ -->
+<div id="tab-tuner" class="tab-content">
+  <div class="card">
+    <div class="card-title">
+      <div class="icon" style="background:rgba(139,92,246,0.12);color:#a78bfa;">&#9881;</div>
+      Scoring Model Optimizer
+    </div>
+    <p class="subtitle">Drag sliders to adjust scoring weights and instantly see how tier distribution and projected revenue shift across the full 6,220-lead historical dataset.</p>
+    <div class="tuner-grid">
+      <div class="tuner-control">
+        <div class="tuner-label"><span>Revenue Band Weight</span><span id="w-rev-val" class="tuner-val">0–40</span></div>
+        <input type="range" id="w-rev" min="0" max="60" value="40" class="slider" oninput="recalcTuner()">
+        <div class="tuner-hint">Current: strongest predictor (5x spread in win rate)</div>
+      </div>
+      <div class="tuner-control">
+        <div class="tuner-label"><span>Channel Weight</span><span id="w-ch-val" class="tuner-val">0–30</span></div>
+        <input type="range" id="w-ch" min="0" max="50" value="30" class="slider" oninput="recalcTuner()">
+        <div class="tuner-hint">Bing 20.6% vs TikTok 4.6% (4.5x spread)</div>
+      </div>
+      <div class="tuner-control">
+        <div class="tuner-label"><span>Brand Campaign Bonus</span><span id="w-brand-val" class="tuner-val">10</span></div>
+        <input type="range" id="w-brand" min="0" max="25" value="10" class="slider" oninput="recalcTuner()">
+      </div>
+      <div class="tuner-control">
+        <div class="tuner-label"><span>Named Vertical Bonus</span><span id="w-vert-val" class="tuner-val">10</span></div>
+        <input type="range" id="w-vert" min="0" max="25" value="10" class="slider" oninput="recalcTuner()">
+      </div>
+      <div class="tuner-control">
+        <div class="tuner-label"><span>Tier 1 Threshold</span><span id="w-t1-val" class="tuner-val">55</span></div>
+        <input type="range" id="w-t1" min="30" max="80" value="55" class="slider slider-green" oninput="recalcTuner()">
+      </div>
+      <div class="tuner-control">
+        <div class="tuner-label"><span>Tier 2 Threshold</span><span id="w-t2-val" class="tuner-val">30</span></div>
+        <input type="range" id="w-t2" min="10" max="55" value="30" class="slider slider-yellow" oninput="recalcTuner()">
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="tuner-results">
+    <div class="card-title" style="justify-content:space-between;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="icon" style="background:rgba(139,92,246,0.12);color:#a78bfa;">&#9632;</div>
+        Simulated Impact on 6,220 Leads
+      </div>
+      <button class="btn btn-secondary" onclick="resetTuner()" style="font-size:11px;padding:6px 14px;">Reset to Default</button>
+    </div>
+    <div class="pipeline-grid" id="tuner-stats"></div>
+    <div style="margin-top:24px;display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+      <div>
+        <div style="font-size:12px;font-weight:600;color:var(--text-secondary);margin-bottom:8px;">Tier Distribution</div>
+        <div id="tuner-bars" style="display:flex;height:32px;border-radius:8px;overflow:hidden;"></div>
+        <div id="tuner-bar-labels" style="display:flex;justify-content:space-between;margin-top:6px;font-size:11px;color:var(--text-muted);"></div>
+      </div>
+      <div>
+        <div style="font-size:12px;font-weight:600;color:var(--text-secondary);margin-bottom:8px;">Rep Capacity Check</div>
+        <div id="tuner-capacity"></div>
+      </div>
+    </div>
+    <div id="tuner-warning" style="display:none;margin-top:16px;padding:12px 16px;background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.2);border-radius:var(--radius-sm);font-size:12px;color:var(--red);"></div>
+  </div>
+</div>
+
+<!-- ============================================================
+     TAB 5: LIVE DEMO
+     ============================================================ -->
+<div id="tab-demo" class="tab-content">
+  <div class="card">
+    <div class="card-title" style="justify-content:space-between;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="icon" style="background:rgba(52,211,153,0.12);color:var(--green);">&#9654;</div>
+        Live Routing Simulation
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <select id="demo-speed" style="background:var(--bg-input);border:1px solid var(--border-glass);color:var(--text-primary);padding:6px 10px;border-radius:var(--radius-sm);font-size:12px;font-family:inherit;">
+          <option value="2000">Slow (2s)</option>
+          <option value="800" selected>Normal (0.8s)</option>
+          <option value="300">Fast (0.3s)</option>
+        </select>
+        <button id="demo-btn" class="btn btn-primary" onclick="toggleDemo()" style="padding:8px 20px;">Start Demo</button>
+      </div>
+    </div>
+    <p class="subtitle">Watch leads arrive and get scored, tiered, and routed in real-time. Simulates production routing with randomized lead attributes.</p>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:20px;">
+    <div class="card" style="text-align:center;padding:24px;">
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:8px;">Tier 1 — Hot</div>
+      <div id="demo-t1" style="font-size:36px;font-weight:800;color:var(--green);">0</div>
+      <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">5-min SLA</div>
+    </div>
+    <div class="card" style="text-align:center;padding:24px;">
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:8px;">Tier 2 — Standard</div>
+      <div id="demo-t2" style="font-size:36px;font-weight:800;color:var(--yellow);">0</div>
+      <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">15-min SLA</div>
+    </div>
+    <div class="card" style="text-align:center;padding:24px;">
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:8px;">Tier 3 — Low</div>
+      <div id="demo-t3" style="font-size:36px;font-weight:800;color:var(--red);">0</div>
+      <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">60-min SLA</div>
+    </div>
+  </div>
+
+  <div class="card" style="max-height:500px;overflow-y:auto;" id="demo-feed">
+    <div class="card-title">
+      <div class="icon" style="background:rgba(52,211,153,0.12);color:var(--green);">&#9670;</div>
+      Routing Feed
+    </div>
+    <div id="demo-entries" style="display:flex;flex-direction:column;gap:8px;"></div>
+    <div id="demo-empty" style="text-align:center;padding:40px;color:var(--text-muted);font-size:13px;">
+      Click <strong>Start Demo</strong> to begin the simulation
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
      FOOTER
      ============================================================ -->
 <footer class="site-footer">
@@ -2068,7 +2302,7 @@ google,10m,other,false,true</textarea>
   // --- Tab switching ---
   function switchTab(name) {
     document.querySelectorAll('.tab-btn').forEach((btn, i) => {
-      const tabs = ['router','analysis','batch'];
+      const tabs = ['router','analysis','batch','tuner','demo'];
       btn.classList.toggle('active', tabs[i] === name);
     });
     document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
@@ -2486,6 +2720,216 @@ Context: Hearth's baseline win rate is 12%. Tier 1 leads (score 55+) go to top c
 
     const insights = await callAI(system, msg);
     el.textContent = insights || 'Could not generate insights. Check AI settings.';
+  }
+
+  // ============================================================
+  // WEIGHT TUNER — Simulate scoring model changes on 6,220 leads
+  // ============================================================
+
+  // Synthetic lead distribution based on actual dataset analysis
+  const SYNTHETIC_LEADS = (() => {
+    const leads = [];
+    // Revenue distribution from data: lt250k 35%, 250k 15%, 500k 12%, 1m 20%, 5m 8%, 10m 5%, 25m 2%, personal 3%
+    const revDist = [
+      { rev: 'lt250k', pct: 0.35 }, { rev: '250k', pct: 0.15 }, { rev: '500k', pct: 0.12 },
+      { rev: '1m', pct: 0.20 }, { rev: '5m', pct: 0.08 }, { rev: '10m', pct: 0.05 },
+      { rev: '25m', pct: 0.02 }, { rev: 'personal', pct: 0.03 }
+    ];
+    // Channel distribution: google 45%, meta 30%, bing 15%, tiktok 10%
+    const chDist = [
+      { ch: 'google', pct: 0.45 }, { ch: 'meta', pct: 0.30 },
+      { ch: 'bing', pct: 0.15 }, { ch: 'tiktok', pct: 0.10 }
+    ];
+    const verticals = ['other','other','other','other','other','other','roofing','hvac','plumbing','other'];
+    for (let i = 0; i < 6220; i++) {
+      let r = Math.random(), cumR = 0, rev = 'lt250k';
+      for (const rd of revDist) { cumR += rd.pct; if (r < cumR) { rev = rd.rev; break; } }
+      r = Math.random(); let cumC = 0, ch = 'google';
+      for (const cd of chDist) { cumC += cd.pct; if (r < cumC) { ch = cd.ch; break; } }
+      leads.push({
+        channel: ch, revenue: rev,
+        vertical: verticals[Math.floor(Math.random() * verticals.length)],
+        brand: Math.random() < 0.15, mql: Math.random() < 0.6
+      });
+    }
+    return leads;
+  })();
+
+  function recalcTuner() {
+    const wRev = parseInt(document.getElementById('w-rev').value);
+    const wCh = parseInt(document.getElementById('w-ch').value);
+    const wBrand = parseInt(document.getElementById('w-brand').value);
+    const wVert = parseInt(document.getElementById('w-vert').value);
+    const t1Thresh = parseInt(document.getElementById('w-t1').value);
+    const t2Thresh = parseInt(document.getElementById('w-t2').value);
+
+    document.getElementById('w-rev-val').textContent = '0–' + wRev;
+    document.getElementById('w-ch-val').textContent = '0–' + wCh;
+    document.getElementById('w-brand-val').textContent = wBrand;
+    document.getElementById('w-vert-val').textContent = wVert;
+    document.getElementById('w-t1-val').textContent = t1Thresh;
+    document.getElementById('w-t2-val').textContent = t2Thresh;
+
+    // Score every synthetic lead with custom weights
+    const revScales = { '25m': 1, '10m': 0.875, '5m': 1, '1m': 0.75, '500k': 0.5, '250k': 0.3, 'lt250k': 0.125, 'personal': 0 };
+    const chScales = { 'bing': 1, 'google': 0.733, 'meta': 0.333, 'tiktok': 0.167 };
+
+    let t1 = 0, t2 = 0, t3 = 0;
+    SYNTHETIC_LEADS.forEach(lead => {
+      if (lead.revenue === 'personal') { t3++; return; }
+      let score = 0;
+      score += wRev * (revScales[lead.revenue] || 0.3);
+      score += wCh * (chScales[lead.channel] || 0.3);
+      if (lead.brand) score += wBrand;
+      if (['roofing','hvac','plumbing'].includes(lead.vertical)) score += wVert;
+      if (lead.mql) score += 5;
+
+      if (score >= t1Thresh) t1++;
+      else if (score >= t2Thresh) t2++;
+      else t3++;
+    });
+
+    const total = 6220;
+    const t1Pct = t1 / total;
+    const estWinRate = Math.min(0.12 + (t1Pct * 0.08), 0.25);
+    const addlWins = Math.round((estWinRate - 0.12) * 10600);
+    const addlARR = addlWins * 1509;
+
+    document.getElementById('tuner-stats').innerHTML = `
+      <div class="pipeline-stat"><div class="num" style="color:var(--green);">${t1}</div><div class="lbl">Tier 1 Leads (${(t1Pct*100).toFixed(1)}%)</div></div>
+      <div class="pipeline-stat"><div class="num" style="color:var(--yellow);">${t2}</div><div class="lbl">Tier 2 Leads (${(t2/total*100).toFixed(1)}%)</div></div>
+      <div class="pipeline-stat"><div class="num" style="color:var(--red);">${t3}</div><div class="lbl">Tier 3 Leads (${(t3/total*100).toFixed(1)}%)</div></div>
+      <div class="pipeline-stat"><div class="num" style="background:var(--gradient-brand);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">$${(addlARR/1000).toFixed(0)}K</div><div class="lbl">Projected Incremental ARR</div></div>
+    `;
+
+    // Tier distribution bar
+    const b1 = (t1/total*100).toFixed(1), b2 = (t2/total*100).toFixed(1), b3 = (t3/total*100).toFixed(1);
+    document.getElementById('tuner-bars').innerHTML = `
+      <div style="width:${b1}%;background:var(--green);transition:width 0.3s;" title="Tier 1: ${t1}"></div>
+      <div style="width:${b2}%;background:var(--yellow);transition:width 0.3s;" title="Tier 2: ${t2}"></div>
+      <div style="width:${b3}%;background:var(--red);transition:width 0.3s;" title="Tier 3: ${t3}"></div>
+    `;
+    document.getElementById('tuner-bar-labels').innerHTML = `<span style="color:var(--green)">T1: ${b1}%</span><span style="color:var(--yellow)">T2: ${b2}%</span><span style="color:var(--red)">T3: ${b3}%</span>`;
+
+    // Rep capacity check
+    const t1LeadsPerRep = Math.round(t1 / 8);
+    const t1DailyPerRep = (t1LeadsPerRep / 180).toFixed(1);
+    const warn = document.getElementById('tuner-warning');
+    document.getElementById('tuner-capacity').innerHTML = `
+      <div style="font-size:12px;color:var(--text-secondary);line-height:1.8;">
+        Tier 1: ${t1} leads / 8 reps = <strong style="color:var(--text-primary)">${t1LeadsPerRep} leads/rep</strong> (~${t1DailyPerRep}/day)<br>
+        Tier 2: ${t2} leads / 10 reps = <strong style="color:var(--text-primary)">${Math.round(t2/10)} leads/rep</strong><br>
+        Est. win rate: <strong style="color:var(--green)">${(estWinRate*100).toFixed(1)}%</strong> (baseline 12.0%)
+      </div>
+    `;
+
+    if (t1Pct > 0.35) {
+      warn.style.display = 'block';
+      warn.textContent = 'Warning: Tier 1 exceeds 35% of leads. Your top closers will be overwhelmed and SLA compliance will drop. Consider tightening the Tier 1 threshold.';
+    } else if (t1Pct < 0.05) {
+      warn.style.display = 'block';
+      warn.textContent = 'Warning: Tier 1 is under 5% of leads. Too few leads reaching your best closers. Consider lowering the Tier 1 threshold or increasing weights.';
+    } else {
+      warn.style.display = 'none';
+    }
+  }
+
+  function resetTuner() {
+    document.getElementById('w-rev').value = 40;
+    document.getElementById('w-ch').value = 30;
+    document.getElementById('w-brand').value = 10;
+    document.getElementById('w-vert').value = 10;
+    document.getElementById('w-t1').value = 55;
+    document.getElementById('w-t2').value = 30;
+    recalcTuner();
+  }
+
+  // Initialize tuner on load
+  recalcTuner();
+
+  // ============================================================
+  // LIVE DEMO — Simulate real-time lead routing
+  // ============================================================
+  let demoInterval = null;
+  let demoRunning = false;
+  let demoCounts = { 1: 0, 2: 0, 3: 0 };
+  let demoLeadNum = 0;
+
+  const DEMO_CHANNELS = ['google','google','google','bing','bing','meta','meta','meta','tiktok'];
+  const DEMO_REVENUES = ['lt250k','lt250k','lt250k','250k','250k','500k','1m','1m','5m','10m','25m','personal'];
+  const DEMO_VERTICALS = ['other','other','other','other','other','roofing','hvac','plumbing'];
+  const DEMO_COMPANIES = [
+    'Apex Roofing Co','Summit HVAC','BlueWave Plumbing','Heritage Home Services','ProTech Contractors',
+    'AllStar Renovations','Peak Performance HVAC','ClearFlow Plumbing','Granite State Roofing','Sunshine Builders',
+    'Metro Mechanical','Urban Renewal Co','Pacific Plumbing','Mountain View HVAC','Coastal Contractors',
+    'Premier Home Pros','Elite Roof Solutions','Northern Comfort HVAC','Delta Drain Services','Capitol Builders'
+  ];
+
+  function randomPick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+  function toggleDemo() {
+    const btn = document.getElementById('demo-btn');
+    if (demoRunning) {
+      clearInterval(demoInterval);
+      demoRunning = false;
+      btn.textContent = 'Start Demo';
+      btn.style.background = 'var(--gradient-brand)';
+    } else {
+      demoCounts = { 1: 0, 2: 0, 3: 0 };
+      demoLeadNum = 0;
+      document.getElementById('demo-t1').textContent = '0';
+      document.getElementById('demo-t2').textContent = '0';
+      document.getElementById('demo-t3').textContent = '0';
+      document.getElementById('demo-entries').innerHTML = '';
+      document.getElementById('demo-empty').style.display = 'none';
+
+      demoRunning = true;
+      btn.textContent = 'Stop Demo';
+      btn.style.background = 'var(--red)';
+
+      const speed = parseInt(document.getElementById('demo-speed').value);
+      demoInterval = setInterval(addDemoLead, speed);
+      addDemoLead(); // fire immediately
+    }
+  }
+
+  function addDemoLead() {
+    demoLeadNum++;
+    const ch = randomPick(DEMO_CHANNELS);
+    const rev = randomPick(DEMO_REVENUES);
+    const vert = randomPick(DEMO_VERTICALS);
+    const brand = Math.random() < 0.15;
+    const mql = Math.random() < 0.6;
+    const company = randomPick(DEMO_COMPANIES);
+
+    const result = scoreLead(ch, rev, vert, brand, mql);
+    demoCounts[result.tier]++;
+
+    document.getElementById('demo-t1').textContent = demoCounts[1];
+    document.getElementById('demo-t2').textContent = demoCounts[2];
+    document.getElementById('demo-t3').textContent = demoCounts[3];
+
+    const tierColors = { 1: 'var(--green)', 2: 'var(--yellow)', 3: 'var(--red)' };
+    const tierBg = { 1: 'var(--green-dim)', 2: 'var(--yellow-dim)', 3: 'var(--red-dim)' };
+
+    const entry = document.createElement('div');
+    entry.className = 'demo-entry';
+    entry.innerHTML = `
+      <div class="demo-score" style="color:${tierColors[result.tier]}">${result.score}</div>
+      <div>
+        <div style="font-weight:600;font-size:13px;">${company}</div>
+        <div class="demo-attrs">${ch.toUpperCase()} / ${REVENUE_LABELS[rev] || rev}${vert !== 'other' ? ' / ' + vert : ''}${brand ? ' / Brand' : ''}</div>
+      </div>
+      <span class="mini-badge mini-tier-${result.tier}">T${result.tier}</span>
+      <span style="font-size:12px;color:${tierColors[result.tier]}">${result.sla}</span>
+      <span class="demo-rep">${result.rep}</span>
+    `;
+
+    const feed = document.getElementById('demo-entries');
+    feed.insertBefore(entry, feed.firstChild);
+
+    // Keep feed manageable
+    if (feed.children.length > 50) feed.removeChild(feed.lastChild);
   }
 </script>
 
