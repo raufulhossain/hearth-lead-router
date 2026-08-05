@@ -1842,13 +1842,18 @@
           <span>95</span>
         </div>
         <div id="reasoning" class="reasoning" style="margin-top:16px;"></div>
-        <div style="margin-top:16px;">
+        <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn btn-primary" onclick="generateRepBrief()" style="padding:9px 20px;font-size:12px;">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0;"><path d="M12 2l2.09 6.26L20.18 10l-6.09 1.74L12 18l-2.09-6.26L3.82 10l6.09-1.74L12 2z"/></svg>
-            Generate AI Rep Brief
+            AI Rep Brief
+          </button>
+          <button class="btn btn-secondary" onclick="predictWin()" style="padding:9px 20px;font-size:12px;border-color:var(--green);color:var(--green);">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0;"><path d="M12 2l2.09 6.26L20.18 10l-6.09 1.74L12 18l-2.09-6.26L3.82 10l6.09-1.74L12 2z"/></svg>
+            AI Win Predictor
           </button>
         </div>
         <div id="rep-brief" class="rep-brief-container"></div>
+        <div id="win-prediction" style="display:none;margin-top:16px;padding:16px;background:linear-gradient(135deg,rgba(52,211,153,0.06),rgba(52,211,153,0.02));border:1px solid rgba(52,211,153,0.15);border-radius:var(--radius-sm);font-size:13px;color:var(--text-secondary);line-height:1.8;white-space:pre-wrap;"></div>
       </div>
 
       <!-- Placeholder shown when no result -->
@@ -2046,7 +2051,12 @@ google,10m,other,false,true</textarea>
         <div class="icon" style="background:rgba(139,92,246,0.12);color:#a78bfa;">&#9632;</div>
         Simulated Impact on 6,220 Leads
       </div>
-      <button class="btn btn-secondary" onclick="resetTuner()" style="font-size:11px;padding:6px 14px;">Reset to Default</button>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-secondary" onclick="getModelAdvice()" style="font-size:11px;padding:6px 14px;border-color:rgba(255,107,53,0.3);color:var(--brand);">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-1px;margin-right:3px;"><path d="M12 2l2.09 6.26L20.18 10l-6.09 1.74L12 18l-2.09-6.26L3.82 10l6.09-1.74L12 2z"/></svg>AI Advisor
+        </button>
+        <button class="btn btn-secondary" onclick="resetTuner()" style="font-size:11px;padding:6px 14px;">Reset to Default</button>
+      </div>
     </div>
     <div class="pipeline-grid" id="tuner-stats"></div>
     <div style="margin-top:24px;display:grid;grid-template-columns:1fr 1fr;gap:20px;">
@@ -2061,6 +2071,7 @@ google,10m,other,false,true</textarea>
       </div>
     </div>
     <div id="tuner-warning" style="display:none;margin-top:16px;padding:12px 16px;background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.2);border-radius:var(--radius-sm);font-size:12px;color:var(--red);"></div>
+    <div id="model-advice" style="display:none;margin-top:16px;padding:16px;background:linear-gradient(135deg,rgba(255,107,53,0.06),rgba(255,107,53,0.02));border:1px solid rgba(255,107,53,0.15);border-radius:var(--radius-sm);font-size:13px;color:var(--text-secondary);line-height:1.8;white-space:pre-wrap;"></div>
   </div>
 </div>
 
@@ -2931,6 +2942,147 @@ Context: Hearth's baseline win rate is 12%. Tier 1 leads (score 55+) go to top c
     // Keep feed manageable
     if (feed.children.length > 50) feed.removeChild(feed.lastChild);
   }
+
+  // ============================================================
+  // AI WIN PREDICTOR — Estimate close probability after routing
+  // ============================================================
+  async function predictWin() {
+    const channel = document.getElementById('channel').value;
+    const revenue = document.getElementById('revenue').value;
+    const vertical = document.getElementById('vertical').value;
+    const brand = document.getElementById('brand').checked;
+    const mql = document.getElementById('mql').checked;
+    const result = scoreLead(channel, revenue, vertical, brand, mql);
+
+    const el = document.getElementById('win-prediction');
+    el.style.display = 'block';
+    el.textContent = 'Calculating win probability...';
+
+    const system = `You are a predictive analytics AI for Hearth, a SaaS platform for home services contractor financing. Given a lead's attributes and score, estimate the probability this lead converts to a closed-won deal. Use these baselines from Hearth's actual data:
+
+Overall win rate: 12.0%
+By channel: Bing 20.6%, Google 13.1%, Meta 8.1%, TikTok 4.6%
+By revenue: $5-10M 22.2%, $25M+ 19.4%, $10-25M 17.5%, $1-5M 14.5%, $500K-1M 11.3%, $250-500K 7.3%, <$250K 5.1%
+Brand campaigns add ~3% lift. Named verticals (roofing/HVAC/plumbing) add ~2% lift. MQL adds ~1.5% lift.
+
+Output format (exactly 4 lines, no bullets or headers):
+Line 1: "Win Probability: X%" (your estimate)
+Line 2: One sentence on why (which factors push it up or down)
+Line 3: One sentence comparing to the baseline 12% and explaining the delta
+Line 4: One specific thing the assigned rep should do to maximize this lead's chance`;
+
+    const msg = `Lead: Channel=${channel}, Revenue=${REVENUE_LABELS[revenue] || revenue}, Vertical=${vertical}, Brand=${brand}, MQL=${mql}. Score: ${result.score}/95. Tier: ${result.tier}. Priority: ${result.priority}. Assigned rep: ${result.rep}. SLA: ${result.sla}.`;
+
+    const prediction = await callAI(system, msg);
+    el.textContent = prediction || 'Could not generate prediction. Check AI settings.';
+  }
+
+  // ============================================================
+  // AI MODEL ADVISOR — Suggest weight optimizations
+  // ============================================================
+  async function getModelAdvice() {
+    const wRev = document.getElementById('w-rev').value;
+    const wCh = document.getElementById('w-ch').value;
+    const wBrand = document.getElementById('w-brand').value;
+    const wVert = document.getElementById('w-vert').value;
+    const t1Thresh = document.getElementById('w-t1').value;
+    const t2Thresh = document.getElementById('w-t2').value;
+
+    // Read current tier distribution from the rendered stats
+    const statsEl = document.getElementById('tuner-stats');
+    const nums = statsEl.querySelectorAll('.num');
+    const t1Count = nums[0] ? nums[0].textContent : '?';
+    const t2Count = nums[1] ? nums[1].textContent : '?';
+    const t3Count = nums[2] ? nums[2].textContent : '?';
+    const arrEl = nums[3] ? nums[3].textContent : '?';
+
+    const el = document.getElementById('model-advice');
+    el.style.display = 'block';
+    el.textContent = 'Analyzing your model configuration...';
+
+    const system = `You are a revenue operations AI advisor for Hearth. Analyze the user's current lead scoring model configuration and suggest specific optimizations. You have deep knowledge of Hearth's data:
+
+Key findings:
+- Revenue band has 5x spread in win rate (strongest predictor)
+- Channel has 4.5x spread (Bing 20.6% vs TikTok 4.6%)
+- Brand campaigns add ~3% win rate lift
+- Named verticals (roofing/HVAC/plumbing) add ~2% lift
+- 8 Tier 1 closers handle ~15 leads/day max before quality drops
+- Optimal Tier 1 is 12-20% of volume for SLA compliance
+- Each 1% win rate improvement = ~$160K incremental ARR
+
+Output exactly 5 lines (no bullets, headers, or formatting):
+Line 1: One-sentence assessment of the current configuration
+Line 2: The single highest-impact change to make and why
+Line 3: A secondary optimization with expected impact
+Line 4: A risk or tradeoff to watch with these settings
+Line 5: The projected revenue impact of your recommendations`;
+
+    const msg = `Current config: Revenue weight=${wRev}, Channel weight=${wCh}, Brand bonus=${wBrand}, Vertical bonus=${wVert}, Tier 1 threshold=${t1Thresh}, Tier 2 threshold=${t2Thresh}. Result: Tier 1=${t1Count}, Tier 2=${t2Count}, Tier 3=${t3Count} leads. Projected incremental ARR: ${arrEl}. Total leads: 6,220.`;
+
+    const advice = await callAI(system, msg);
+    el.textContent = advice || 'Could not generate advice. Check AI settings.';
+  }
+
+  // ============================================================
+  // AI LEAD ENRICHMENT — Company name only → infer attributes
+  // ============================================================
+  const originalParseNL = parseNaturalLanguage;
+  parseNaturalLanguage = async function() {
+    const text = document.getElementById('nl-text').value.trim();
+    if (!text) return;
+
+    // If it looks like just a company name (no routing keywords), use AI enrichment
+    const routingKeywords = /\b(bing|google|meta|tiktok|roofing|hvac|plumbing|revenue|million|brand|mql|tier|channel|lead|score)\b/i;
+    if (!routingKeywords.test(text) && text.split(/\s+/).length <= 6) {
+      // Company-name-only mode: AI enrichment
+      const statusEl = document.getElementById('nl-status');
+      statusEl.textContent = 'Enriching company...';
+      statusEl.style.color = 'var(--brand)';
+      statusEl.style.display = 'block';
+
+      const system = `You are a data enrichment AI for Hearth, a SaaS platform for home services contractor financing. Given just a company name, infer the most likely attributes for lead routing. Use your knowledge of the company or, if unknown, make reasonable inferences based on the name.
+
+You MUST output valid JSON with these exact keys:
+{"channel":"google|bing|meta|tiktok","revenue":"25m|10m|5m|1m|500k|250k|lt250k|personal","vertical":"roofing|hvac|plumbing|other","brand":true/false,"mql":true/false,"reasoning":"one sentence explaining your inference"}
+
+Rules:
+- If the company name contains roofing/HVAC/plumbing terms, set the vertical accordingly
+- Large well-known companies get higher revenue bands
+- Default channel to "google" unless the name suggests otherwise
+- Default brand to false, mql to true for companies actively seeking financing`;
+
+      const msg = `Company name: "${text}"`;
+      const response = await callAI(system, msg);
+
+      try {
+        // Extract JSON from response
+        const jsonMatch = response.match(/\{[\s\S]*\}/);
+        if (!jsonMatch) throw new Error('No JSON found');
+        const data = JSON.parse(jsonMatch[0]);
+
+        // Set form fields
+        if (data.channel) document.getElementById('channel').value = data.channel;
+        if (data.revenue) document.getElementById('revenue').value = data.revenue;
+        if (data.vertical) document.getElementById('vertical').value = data.vertical;
+        document.getElementById('brand').checked = !!data.brand;
+        document.getElementById('mql').checked = data.mql !== false;
+
+        statusEl.textContent = 'Enriched: ' + (data.reasoning || 'Attributes inferred from company name');
+        statusEl.style.color = 'var(--green)';
+
+        // Auto-route
+        routeLead();
+      } catch (e) {
+        statusEl.textContent = 'Could not enrich. Try adding more details (e.g., "Apex Roofing, $5M revenue, from Google").';
+        statusEl.style.color = 'var(--red)';
+      }
+      return;
+    }
+
+    // Otherwise, use the original NL parser
+    return originalParseNL();
+  };
 </script>
 
 </body>
