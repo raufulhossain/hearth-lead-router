@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Hearth Inbound Lead Router
---------------------------
+
 Scores and routes inbound leads based on historical conversion analysis
 of 6,220 leads (Oct 2025 - Apr 2026).
 
@@ -19,9 +19,9 @@ import csv
 import os
 from datetime import datetime
 
-# ============================================================
+# ---
 # SCORING WEIGHTS (derived from conversion analysis)
-# ============================================================
+# ---
 
 # Revenue band → score (0-40)
 # Based on: $5-10M = 30.6% win rate, $1-5M = 21.4%, <$250K = 6.2%
@@ -55,7 +55,7 @@ BRAND_BONUS = 10
 NAMED_VERTICAL_BONUS = 10
 NAMED_VERTICALS = {"roofing", "hvac", "plumbing"}
 
-# MQL bonus — lead qualified = signal of intent
+# MQL bonus -lead qualified = signal of intent
 MQL_BONUS = 5
 
 # Tier thresholds
@@ -205,11 +205,11 @@ def route_json(json_str):
 def print_results(results):
     """Pretty-print routing results."""
     print(f"\n{'='*90}")
-    print(f"  HEARTH LEAD ROUTING ENGINE — {len(results)} leads processed")
+    print(f"  HEARTH LEAD ROUTING ENGINE -{len(results)} leads processed")
     print(f"{'='*90}\n")
 
     for r in results:
-        tier_label = {1: "TIER 1 — HOT", 2: "TIER 2 — STANDARD", 3: "TIER 3 — LOW"}
+        tier_label = {1: "TIER 1 -HOT", 2: "TIER 2 -STANDARD", 3: "TIER 3 -LOW"}
         print(f"  {r['lead_id']}")
         print(f"    Score: {r['score']}/100  |  {tier_label[r['tier']]}  |  Priority: {r['priority']}")
         print(f"    Assigned: {r['assigned_rep']}  |  SLA: {r['sla_minutes']} min")
